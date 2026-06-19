@@ -11,6 +11,8 @@ export const CATEGORIES: Category[] = [
   { id: "8", name: "Sunglasses", slug: "sunglasses", image: "/images/categories/sunglasses.jpg", productCount: 28 },
   { id: "9", name: "Lifestyle", slug: "lifestyle-accessories", image: "/images/categories/lifestyle.jpg", productCount: 36 },
   { id: "10", name: "Gift Items", slug: "gift-items", image: "/images/categories/gifts.jpg", productCount: 24 },
+  { id: "11", name: "Sunnah Items", slug: "sunnah-items", image: "/images/categories/sunnah-items.jpg", productCount: 0, parent: "lifestyle-accessories" },
+  { id: "12", name: "Gadget Items", slug: "gadgets", image: "/images/categories/gadgets.jpg", productCount: 0 },
 ];
 
 export const MOCK_PRODUCTS: Product[] = [
@@ -401,12 +403,18 @@ export const NAV_MENU = [
     children: [
       { label: "Accessories", href: "/category/lifestyle-accessories" },
       { label: "Gift Items", href: "/category/gift-items" },
+      { label: "Sunnah Items", href: "/category/sunnah-items" },
     ],
   },
   {
     label: "Sale",
     href: "/flash-sale",
     badge: "🔥",
+    children: [],
+  },
+  {
+    label: "Gadget Items",
+    href: "/category/gadgets",
     children: [],
   },
 ];

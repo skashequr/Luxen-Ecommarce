@@ -18,9 +18,10 @@ export default function AdminLoginPage() {
     setError("");
     setLoading(true);
     const res = await signIn("credentials", {
-      email,
+      email: email.toLowerCase().trim(),
       password,
       redirect: false,
+      callbackUrl: "/admin",
     });
     setLoading(false);
     if (res?.error) {

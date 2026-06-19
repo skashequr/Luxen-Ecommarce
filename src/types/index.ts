@@ -8,7 +8,9 @@ export type ProductCategory =
   | "bags"
   | "sunglasses"
   | "lifestyle-accessories"
-  | "gift-items";
+  | "gift-items"
+  | "sunnah-items"
+  | "gadgets";
 
 export interface Category {
   id: string;
@@ -17,6 +19,7 @@ export interface Category {
   image: string;
   description?: string;
   productCount?: number;
+  parent?: string; // parent category slug for subcategories
 }
 
 export interface ProductVariant {

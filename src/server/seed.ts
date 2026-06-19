@@ -47,6 +47,7 @@ async function seed() {
       slug: c.slug,
       description: c.description,
       image: c.image,
+      parent: c.parent || null,
       isActive: true,
     });
     slugToCategoryId.set(c.slug, created._id as mongoose.Types.ObjectId);

@@ -6,7 +6,7 @@ import { signOut } from "next-auth/react";
 import {
   LayoutDashboard, Package, ShoppingCart, Users, Tag,
   Zap, FileText, Image, Star, Mail, BarChart3,
-  Settings, LogOut, ChevronRight, FolderOpen
+  Settings, LogOut, ChevronRight, FolderOpen, Truck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,8 @@ const NAV = [
   { label: "Categories", href: "/admin/categories", icon: FolderOpen },
   { label: "Products", href: "/admin/products", icon: Package },
   { label: "Orders", href: "/admin/orders", icon: ShoppingCart },
+  { label: "Delivery", href: "/admin/delivery", icon: Truck },
+  { label: "Inventory", href: "/admin/inventory", icon: Package },
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Coupons", href: "/admin/coupons", icon: Tag },
   { label: "Flash Sales", href: "/admin/flash-sales", icon: Zap },

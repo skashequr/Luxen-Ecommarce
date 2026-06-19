@@ -109,6 +109,27 @@ export async function updateOrderStatus(id: string, status: string) {
   return { ok: true };
 }
 
+export async function updateOrderDelivery(
+  id: string,
+  input: {
+    courier?: string;
+    trackingNumber?: string;
+    estimatedDelivery?: string;
+    status?: string;
+  }
+) {
+  await requireAdmin();
+  await connectDB();
+  const update: Record<string, unknown> = {};
+  if (input.courier !== undefined) update.courier = input.courier;
+  if (input.trackingNumber !== undefined) update.trackingNumber = input.trackingNumber;
+  if (input.estimatedDelivery !== undefined) update.estimatedDelivery = input.estimatedDelivery ? new Date(input.estimatedDelivery) : null;
+  if (input.status !== undefined) update.status = input.status;
+  await Order.findByIdAndUpdate(id, update);
+  revalidatePath("/admin/orders");
+  return { ok: true };
+}
+
 export type TrackedOrder = {
   orderNumber: string;
   status: string;

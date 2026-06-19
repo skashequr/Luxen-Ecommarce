@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeInitializer } from "@/components/theme-initializer";
 import { Toaster } from "@/components/ui/toaster";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { SessionProvider } from "next-auth/react";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -87,7 +88,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-ivory dark:bg-navy text-navy dark:text-ivory antialiased">
         <ThemeInitializer />
-        {children}
+        <SessionProvider>{children}</SessionProvider>
         <CartDrawer />
         <Toaster />
       </body>

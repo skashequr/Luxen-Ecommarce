@@ -10,13 +10,32 @@ export const authConfig = {
   session: { strategy: "jwt" },
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user;
       const { pathname } = nextUrl;
       // The login page is always reachable.
-      if (pathname === "/admin/login") return true;
-      // Everything else under /admin requires a session.
-      if (pathname.startsWith("/admin")) return isLoggedIn;
+      if (pathname.startsWith("/admin/login")) return true;
+
+      const isLoggedIn = !!auth?.user;
+      const role = auth?.user?.role as string | undefined;
+      const isAdminUser = isLoggedIn && role && role !== "CUSTOMER";
+
+      if (pathname.startsWith("/admin")) return isAdminUser;
       return true;
+    },
+    jwt({ token, user }) {
+      // Add role to JWT token when user signs in
+      if (user) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        token.role = (user as any).role;
+      }
+      return token;
+    },
+    session({ session, token }) {
+      // Add role from JWT token to session
+      if (session.user) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (session.user as any).role = token.role;
+      }
+      return session;
     },
   },
   providers: [], // real provider added in auth.ts (Node runtime)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -109,6 +109,9 @@ export function ProductForm({ product, categories }: { product?: Product; catego
   };
 
   const [form, setForm] = useState<FormData>(init);
+  const [draggingImageId, setDraggingImageId] = useState<string | null>(null);
+  const [isDropActive, setIsDropActive] = useState(false);
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const f = <K extends keyof FormData>(k: K, v: FormData[K]) => setForm((p) => ({ ...p, [k]: v }));
 
   /* name → auto slug */
@@ -135,6 +138,64 @@ export function ProductForm({ product, categories }: { product?: Product; catego
       ),
     }));
   };
+
+  const addFiles = (files: FileList | File[]) => {
+    const newImages = Array.from(files).map((file) => ({
+      id: `img-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      url: URL.createObjectURL(file),
+      alt: file.name,
+      isPrimary: false,
+    }));
+
+    setForm((p) => {
+      const filledImages = p.images.filter((img) => img.url);
+      const emptyImages = p.images.filter((img) => !img.url);
+      const result = [...filledImages, ...newImages, ...emptyImages];
+      if (!result.some((img) => img.isPrimary)) {
+        if (result.length > 0) result[0].isPrimary = true;
+      }
+      return { ...p, images: result };
+    });
+  };
+
+  const handleDropFiles = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDropActive(false);
+    if (e.dataTransfer.files?.length) {
+      addFiles(e.dataTransfer.files);
+    }
+  };
+
+  const handleDragStart = (id: string, e: React.DragEvent<HTMLDivElement>) => {
+    e.dataTransfer.effectAllowed = "move";
+    setDraggingImageId(id);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+  };
+
+  const moveImage = (fromId: string, toId: string) => {
+    setForm((p) => {
+      const images = [...p.images];
+      const fromIndex = images.findIndex((img) => img.id === fromId);
+      const toIndex = images.findIndex((img) => img.id === toId);
+      if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return p;
+      const [moved] = images.splice(fromIndex, 1);
+      images.splice(toIndex, 0, moved);
+      return { ...p, images };
+    });
+  };
+
+  const handleDropImage = (id: string, e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    if (draggingImageId && draggingImageId !== id) {
+      moveImage(draggingImageId, id);
+    }
+    setDraggingImageId(null);
+  };
+
+  const handleDragEnd = () => setDraggingImageId(null);
 
   /* highlights */
   const addHL  = () => setForm((p) => ({ ...p, highlights: [...p.highlights, ""] }));
@@ -369,11 +430,57 @@ export function ProductForm({ product, categories }: { product?: Product; catego
           {activeTab === "media" && (
             <Card title="Product Images" icon={<ImageIcon className="w-4 h-4" />}>
               <p className="text-xs text-muted mb-4">
-                Add image URLs. Mark one as primary — it appears as the main product image. Recommended: 800×1000px.
+                Add image URLs, upload files, or drag and drop multiple images. Drag images within the list to reorder them.
               </p>
+              <div
+                onDragOver={(e) => { e.preventDefault(); setIsDropActive(true); }}
+                onDragLeave={() => setIsDropActive(false)}
+                onDrop={handleDropFiles}
+                className={cn(
+                  "rounded-2xl border p-4 mb-4 transition-all",
+                  isDropActive
+                    ? "border-gold bg-gold/10"
+                    : "border-dashed border-navy/20 dark:border-ivory/20 bg-transparent"
+                )}
+              >
+                <div className="flex flex-col items-center justify-center gap-2 text-center py-12">
+                  <ImageIcon className="w-8 h-8 text-muted" />
+                  <p className="text-sm font-medium text-navy dark:text-ivory">Drop images here to upload</p>
+                  <p className="text-xs text-muted">or</p>
+                  <button
+                    type="button"
+                    onClick={() => uploadInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-navy/20 dark:border-ivory/20 bg-white dark:bg-navy text-sm text-navy dark:text-ivory hover:bg-navy/5 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" /> Select Files
+                  </button>
+                  <input
+                    ref={uploadInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      if (e.target.files?.length) addFiles(e.target.files);
+                    }}
+                  />
+                </div>
+              </div>
+
               <div className="space-y-3">
                 {form.images.map((img, idx) => (
-                  <div key={img.id} className="border border-navy/10 dark:border-ivory/10 rounded-xl p-3">
+                  <div
+                    key={img.id}
+                    draggable
+                    onDragStart={(e) => handleDragStart(img.id, e)}
+                    onDragOver={handleDragOver}
+                    onDrop={(e) => handleDropImage(img.id, e)}
+                    onDragEnd={handleDragEnd}
+                    className={cn(
+                      "border border-navy/10 dark:border-ivory/10 rounded-xl p-3 transition",
+                      draggingImageId === img.id ? "ring-2 ring-gold" : ""
+                    )}
+                  >
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-16 h-16 rounded-lg bg-navy/5 dark:bg-ivory/5 flex items-center justify-center flex-shrink-0 overflow-hidden border border-navy/10 dark:border-ivory/10">
                         {img.url ? (
@@ -440,18 +547,11 @@ export function ProductForm({ product, categories }: { product?: Product; catego
                         className={cn(inputCls, "!h-9 text-xs")}
                       />
                       <p className="text-xs text-muted">
-                        Upload an image file or paste an existing image URL. Local uploads preview immediately in the media selector.
+                        Upload via the file picker, paste a URL, or drag new images here. Reorder images by dragging them.
                       </p>
                     </div>
                   </div>
                 ))}
-                <button
-                  type="button"
-                  onClick={addImg}
-                  className="w-full h-11 border-2 border-dashed border-navy/20 dark:border-ivory/20 rounded-xl text-sm text-muted hover:border-gold hover:text-gold transition-colors flex items-center justify-center gap-2"
-                >
-                  <Plus className="w-4 h-4" /> Add Another Image
-                </button>
               </div>
             </Card>
           )}

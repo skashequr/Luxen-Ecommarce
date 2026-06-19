@@ -6,6 +6,7 @@ const CategorySchema = new Schema(
     slug: { type: String, required: true, unique: true },
     description: { type: String },
     image: { type: String },
+    parent: { type: String, default: null }, // parent category slug for subcategories
     displayOrder: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },

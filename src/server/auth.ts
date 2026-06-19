@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "./auth.config";
 import { connectDB } from "./db/connect";
 import { AdminUser } from "./models/AdminUser";
+import { Customer } from "./models/Customer";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -19,36 +20,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!email || !password) return null;
 
         await connectDB();
-        const user = await AdminUser.findOne({ email }).lean();
-        if (!user?.password) return null;
+        const admin = await AdminUser.findOne({ email }).lean();
+        if (admin?.password) {
+          const ok = await bcrypt.compare(password, admin.password);
+          if (ok) {
+            return {
+              id: String(admin._id),
+              email: admin.email,
+              name: admin.name ?? "Admin",
+              role: admin.role ?? "ADMIN",
+            };
+          }
+        }
 
-        const ok = await bcrypt.compare(password, user.password);
-        if (!ok) return null;
-
-        return {
-          id: String(user._id),
-          email: user.email,
-          name: user.name ?? "Admin",
-          role: user.role ?? "ADMIN",
-        };
+        return null;
       },
     }),
   ],
   callbacks: {
     ...authConfig.callbacks,
-    jwt({ token, user }) {
-      if (user) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        token.role = (user as any).role;
-      }
-      return token;
-    },
-    session({ session, token }) {
-      if (session.user) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (session.user as any).role = token.role;
-      }
-      return session;
-    },
   },
 });
