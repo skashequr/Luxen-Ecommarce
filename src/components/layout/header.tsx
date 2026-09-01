@@ -1,212 +1,492 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Search, ShoppingBag, Heart, User, Menu, X, Sun, Moon,
-  Globe, ChevronDown, Phone
+  Search,
+  ShoppingBag,
+  User,
+  Menu,
+  X,
+  Sun,
+  Moon,
+  Globe,
+  ChevronDown,
+  Phone,
+  Truck,
+  Sparkles,
 } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 import { useWishlistStore } from "@/store/wishlist";
 import { useUIStore } from "@/store/ui";
 import { NAV_MENU } from "@/lib/data";
 
+type NavMenuChild = {
+  label: string;
+  href: string;
+};
+
+type NavMenuItem = {
+  label: string;
+  href: string;
+  badge?: string;
+  children: NavMenuChild[];
+};
+
+const typedNavMenu: NavMenuItem[] = NAV_MENU as NavMenuItem[];
+
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [mounted, setMounted] = useState(false);
+
   const pathname = usePathname();
   const searchRef = useRef<HTMLInputElement>(null);
 
   const { getItemCount, openCart } = useCartStore();
-  const wishlistCount = useWishlistStore((s) => s.items.length);
-  const { isDarkMode, language, toggleDarkMode, setLanguage, isSearchOpen, openSearch, closeSearch, isMobileMenuOpen, openMobileMenu, closeMobileMenu } = useUIStore();
+  const wishlistCount = useWishlistStore((state) => state.items.length);
 
+  const {
+    isDarkMode,
+    language,
+    toggleDarkMode,
+    setLanguage,
+    isSearchOpen,
+    openSearch,
+    closeSearch,
+    isMobileMenuOpen,
+    openMobileMenu,
+    closeMobileMenu,
+  } = useUIStore();
+
+  // Hydration
   useEffect(() => {
     setMounted(true);
   }, []);
 
   const cartCount = mounted ? getItemCount() : 0;
 
+  // Scroll detection
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
+  // Close menus when pathname changes
   useEffect(() => {
     closeMobileMenu();
     closeSearch();
     setActiveMenu(null);
   }, [pathname, closeMobileMenu, closeSearch]);
 
+  // Focus search
   useEffect(() => {
-    if (isSearchOpen) searchRef.current?.focus();
+    if (isSearchOpen) {
+      searchRef.current?.focus();
+    }
   }, [isSearchOpen]);
 
   return (
     <>
-      {/* Announcement Bar */}
-      <div className="bg-navy text-ivory text-center py-2 px-4 text-xs font-medium">
-        <span className="hidden sm:inline">
-          🚚 Free shipping on orders over ৳2000 &nbsp;|&nbsp; 📞 01700-000000 &nbsp;|&nbsp; ✨ Premium Quality Guaranteed
-        </span>
-        <span className="sm:hidden">Free shipping over ৳2000 | ✨ Genuine Products</span>
+      {/* =====================================================
+          ANNOUNCEMENT BAR
+      ====================================================== */}
+      <div className="bg-[#A0D5E5] text-slate-800">
+        <div className="container mx-auto px-4">
+          <div className="flex min-h-[38px] items-center justify-center">
+            {/* Desktop */}
+            <div className="hidden sm:flex items-center gap-5 text-xs font-semibold">
+              <span className="flex items-center gap-1.5">
+                <Truck className="h-3.5 w-3.5" />
+                Free shipping on orders over ৳2000
+              </span>
+
+              <span className="h-4 w-px bg-slate-800/20" />
+
+              <a
+                href="tel:+8801819788257"
+                className="flex items-center gap-1.5 transition-colors hover:text-white"
+              >
+                <Phone className="h-3.5 w-3.5" />
+                +880 1819-788257
+              </a>
+
+              <span className="h-4 w-px bg-slate-800/20" />
+
+              <span className="flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5" />
+                Premium Quality Guaranteed
+              </span>
+            </div>
+
+            {/* Mobile */}
+            <div className="flex sm:hidden items-center gap-2 text-[11px] font-semibold">
+              <Truck className="h-3.5 w-3.5" />
+              Free shipping over ৳2000
+              <span className="opacity-40">•</span>
+              <Sparkles className="h-3.5 w-3.5" />
+              Genuine Products
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Main Header */}
+      {/* =====================================================
+          MAIN HEADER
+      ====================================================== */}
       <header
         className={cn(
-          "sticky top-0 z-50 transition-all duration-300",
-          isScrolled
-            ? "glass shadow-card border-b border-gold/10"
-            : "bg-ivory/95 dark:bg-navy/95 backdrop-blur-sm"
+          "sticky top-0 z-50 w-full",
+          "bg-[#FAF8EA]/95 backdrop-blur-xl",
+          "transition-all duration-300",
+          isScrolled &&
+          "border-b border-[#A0D5E5]/30 shadow-[0_8px_30px_rgba(30,50,60,0.08)]"
         )}
       >
-        {/* Top Bar */}
-        <div className="border-b border-navy/10 dark:border-ivory/10 hidden md:block">
-          <div className="container mx-auto px-4 flex items-center justify-between py-2 text-xs text-muted">
-            <div className="flex items-center gap-4">
-              <Link href="/track-order" className="hover:text-gold transition-colors">Track Order</Link>
-              <Link href="/blog" className="hover:text-gold transition-colors">Blog</Link>
-              <Link href="/become-a-partner" className="hover:text-gold transition-colors">Become a Partner</Link>
-            </div>
-            <div className="flex items-center gap-4">
-              <a href="tel:+8801700000000" className="flex items-center gap-1 hover:text-gold transition-colors">
-                <Phone className="w-3 h-3" />
-                01700-000000
-              </a>
-              <button
-                onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-                className="flex items-center gap-1 hover:text-gold transition-colors"
-              >
-                <Globe className="w-3 h-3" />
-                {language === "en" ? "বাংলা" : "English"}
-              </button>
+        {/* =================================================
+            UTILITY BAR
+        ================================================== */}
+        <div className="hidden md:block border-b border-slate-900/5">
+          <div className="container mx-auto px-4">
+            <div className="flex h-9 items-center justify-between text-[11px] font-medium text-slate-500">
+              <div className="flex items-center gap-5">
+                <Link
+                  href="/track-order"
+                  className="transition-colors hover:text-[#A0D5E5]"
+                >
+                  Track Order
+                </Link>
+
+                <Link
+                  href="/blog"
+                  className="transition-colors hover:text-[#A0D5E5]"
+                >
+                  Blog
+                </Link>
+
+                <Link
+                  href="/become-a-partner"
+                  className="transition-colors hover:text-[#A0D5E5]"
+                >
+                  Become a Partner
+                </Link>
+              </div>
+
+              <div className="flex items-center gap-5">
+                <a
+                  href="tel:+8801819788257"
+                  className="flex items-center gap-1.5 transition-colors hover:text-[#A0D5E5]"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  +880 1819-788257
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLanguage(language === "en" ? "bn" : "en")
+                  }
+                  className="flex items-center gap-1.5 transition-colors hover:text-[#A0D5E5]"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  {language === "en" ? "বাংলা" : "English"}
+                  <ChevronDown className="h-3 w-3" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Main Nav Row */}
+        {/* =================================================
+            MAIN NAVIGATION
+        ================================================== */}
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16 lg:h-20 gap-4">
-            {/* Mobile Menu Button */}
+          <div className="flex h-[70px] items-center gap-3 lg:h-[84px] lg:gap-5">
+            {/* Mobile menu */}
             <button
-              className="lg:hidden p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10 transition-colors"
-              onClick={() => isMobileMenuOpen ? closeMobileMenu() : openMobileMenu()}
+              type="button"
+              onClick={() =>
+                isMobileMenuOpen
+                  ? closeMobileMenu()
+                  : openMobileMenu()
+              }
               aria-label="Toggle menu"
+              className={cn(
+                "flex h-10 w-10 shrink-0 items-center justify-center",
+                "rounded-xl bg-[#F7B3BC]/70",
+                "transition-all duration-200",
+                "hover:bg-[#F7B3BC]",
+                "active:scale-95",
+                "lg:hidden"
+              )}
             >
-              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? (
+                <X className="h-5 w-5 text-slate-800" />
+              ) : (
+                <Menu className="h-5 w-5 text-slate-800" />
+              )}
             </button>
 
-            {/* Logo */}
-            <Link href="/" className="flex-shrink-0">
-              <div className="flex flex-col items-center">
-                <span className="font-serif text-2xl lg:text-3xl font-bold tracking-[0.15em] text-navy dark:text-ivory">
-                  LUXEN
-                </span>
-                <span className="text-[8px] tracking-[0.3em] text-gold font-medium uppercase hidden sm:block">
-                  Premium Lifestyle
-                </span>
-              </div>
+            {/* =================================================
+                LOGO
+            ================================================== */}
+            <Link
+              href="/"
+              className="shrink-0"
+              aria-label="luxen home"
+            >
+              <Image
+                src="/logo.png"
+                alt="Luxen Logo"
+                width={50}
+                height={50}
+                className="h-auto w-auto"
+                priority
+              />
             </Link>
 
-            {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center">
-              {NAV_MENU.map((item) => (
+            {/* =================================================
+                DESKTOP NAV
+            ================================================== */}
+            <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex">
+              {typedNavMenu.map((item) => (
                 <div
                   key={item.label}
-                  className="relative group"
-                  onMouseEnter={() => item.children.length > 0 && setActiveMenu(item.label)}
-                  onMouseLeave={() => setActiveMenu(null)}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (item.children.length > 0) {
+                      setActiveMenu(item.label);
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    setActiveMenu(null);
+                  }}
                 >
                   <Link
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200",
-                      "hover:text-gold hover:bg-gold/5",
-                      pathname === item.href ? "text-gold" : "text-navy dark:text-ivory"
+                      "relative flex items-center gap-1.5",
+                      "rounded-xl px-3 py-2.5 xl:px-4",
+                      "text-sm font-semibold",
+                      "text-slate-700",
+                      "transition-all duration-200",
+                      "hover:bg-[#F7B3BC]/30",
+                      "hover:text-slate-900",
+                      pathname === item.href &&
+                      "text-slate-900"
                     )}
                   >
                     {item.label}
+
                     {item.badge && (
-                      <span className={cn(
-                        "text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-1",
-                        item.badge === "New" ? "badge-new" : "text-red-500"
-                      )}>
+                      <span
+                        className={cn(
+                          "ml-1 rounded-full px-2 py-0.5",
+                          "text-[9px] font-bold uppercase",
+                          item.badge === "New"
+                            ? "bg-[#F7B3BC] text-slate-800"
+                            : "bg-[#F6DD83] text-slate-800"
+                        )}
+                      >
                         {item.badge}
                       </span>
                     )}
+
                     {item.children.length > 0 && (
-                      <ChevronDown className="w-3 h-3 transition-transform group-hover:rotate-180" />
+                      <ChevronDown
+                        className={cn(
+                          "h-3.5 w-3.5 transition-transform duration-200",
+                          activeMenu === item.label &&
+                          "rotate-180"
+                        )}
+                      />
+                    )}
+
+                    {/* Active underline */}
+                    {pathname === item.href && (
+                      <span className="absolute bottom-0 left-1/2 h-[3px] w-7 -translate-x-1/2 rounded-full bg-[#F6DD83]" />
                     )}
                   </Link>
 
-                  {/* Dropdown */}
-                  {item.children.length > 0 && activeMenu === item.label && (
-                    <div className="mega-menu absolute top-full left-0 mt-1 bg-ivory dark:bg-navy border border-navy/10 dark:border-ivory/10 rounded-xl shadow-elevated min-w-[200px] py-2">
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.label}
-                          href={child.href}
-                          className="block px-5 py-2.5 text-sm hover:text-gold hover:bg-gold/5 transition-colors"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                  {/* =================================================
+                      DROPDOWN
+                  ================================================== */}
+                  {item.children.length > 0 &&
+                    activeMenu === item.label && (
+                      <div
+                        className={cn(
+                          "absolute left-0 top-full z-50 mt-2",
+                          "min-w-[220px]",
+                          "overflow-hidden rounded-2xl",
+                          "border border-[#A0D5E5]/30",
+                          "bg-[#FAF8EA]",
+                          "shadow-[0_18px_50px_rgba(30,50,60,0.14)]"
+                        )}
+                      >
+                        <div className="h-1 bg-[#F6DD83]" />
+
+                        <div className="p-2">
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.label}
+                              href={child.href}
+                              className={cn(
+                                "block rounded-xl px-4 py-3",
+                                "text-sm font-medium text-slate-700",
+                                "transition-all duration-200",
+                                "hover:bg-[#F7B3BC]/40",
+                                "hover:text-slate-900"
+                              )}
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                 </div>
               ))}
             </nav>
 
-            {/* Actions */}
-            <div className="flex items-center gap-1 sm:gap-2">
+            {/* =================================================
+                ACTION BUTTONS
+            ================================================== */}
+            <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
               {/* Search */}
               <button
-                onClick={isSearchOpen ? closeSearch : openSearch}
-                className="p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10 transition-colors"
+                type="button"
+                onClick={() =>
+                  isSearchOpen ? closeSearch() : openSearch()
+                }
                 aria-label="Search"
+                className={cn(
+                  "flex h-10 w-10 items-center justify-center",
+                  "rounded-xl border border-slate-900/5",
+                  "bg-white/40",
+                  "transition-all duration-200",
+                  "hover:border-[#F7B3BC]",
+                  "hover:bg-[#F7B3BC]/40",
+                  "active:scale-95"
+                )}
               >
-                <Search className="w-5 h-5" />
+                <Search className="h-[18px] w-[18px]" />
               </button>
 
-              {/* Dark Mode */}
+              {/* Dark mode */}
               <button
+                type="button"
                 onClick={toggleDarkMode}
-                className="p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10 transition-colors hidden sm:flex"
                 aria-label="Toggle dark mode"
+                className={cn(
+                  "hidden h-10 w-10 items-center justify-center sm:flex",
+                  "rounded-xl border border-slate-900/5",
+                  "bg-white/40",
+                  "transition-all duration-200",
+                  "hover:border-[#F6DD83]",
+                  "hover:bg-[#F6DD83]/50",
+                  "active:scale-95"
+                )}
               >
-                {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                {isDarkMode ? (
+                  <Sun className="h-[18px] w-[18px]" />
+                ) : (
+                  <Moon className="h-[18px] w-[18px]" />
+                )}
               </button>
 
               {/* Wishlist */}
-              <Link href="/wishlist" className="relative p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10 transition-colors hidden sm:flex">
-                <Heart className="w-5 h-5" />
+              <Link
+                href="/wishlist"
+                aria-label="Wishlist"
+                className={cn(
+                  "relative hidden h-10 w-10 items-center justify-center sm:flex",
+                  "rounded-xl border border-slate-900/5",
+                  "bg-white/40",
+                  "transition-all duration-200",
+                  "hover:border-[#F7B3BC]",
+                  "hover:bg-[#F7B3BC]/40",
+                  "active:scale-95"
+                )}
+              >
+                <Image
+                  src="/logo.png"
+                  alt="Wishlist"
+                  width={18}
+                  height={18}
+                  className="h-[18px] w-[18px]"
+                />
+
                 {mounted && wishlistCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-5 h-5 flex items-center justify-center bg-gold text-navy text-[10px] font-bold rounded-full">
-                    {wishlistCount > 9 ? "9+" : wishlistCount}
+                  <span
+                    className={cn(
+                      "absolute -right-1.5 -top-1.5",
+                      "flex h-5 min-w-5 items-center justify-center",
+                      "rounded-full bg-[#F7B3BC]",
+                      "px-1 text-[10px] font-bold text-slate-800",
+                      "ring-2 ring-[#FAF8EA]"
+                    )}
+                  >
+                    {wishlistCount > 9
+                      ? "9+"
+                      : wishlistCount}
                   </span>
                 )}
               </Link>
 
               {/* Account */}
-              <Link href="/account" className="p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10 transition-colors hidden sm:flex" aria-label="Account">
-                <User className="w-5 h-5" />
+              <Link
+                href="/account"
+                aria-label="Account"
+                className={cn(
+                  "hidden h-10 w-10 items-center justify-center sm:flex",
+                  "rounded-xl border border-slate-900/5",
+                  "bg-white/40",
+                  "transition-all duration-200",
+                  "hover:border-[#A0D5E5]",
+                  "hover:bg-[#A0D5E5]/30",
+                  "active:scale-95"
+                )}
+              >
+                <User className="h-[18px] w-[18px]" />
               </Link>
 
               {/* Cart */}
               <button
+                type="button"
                 onClick={openCart}
-                className="relative flex items-center gap-2 px-3 py-2 bg-navy dark:bg-gold rounded-xl hover:bg-navy-light dark:hover:bg-gold-light transition-colors"
                 aria-label="Cart"
+                className={cn(
+                  "relative flex h-10 min-w-10 items-center justify-center gap-2",
+                  "rounded-xl px-3",
+                  "bg-[#F6DD83]",
+                  "font-semibold text-slate-800",
+                  "shadow-sm",
+                  "transition-all duration-200",
+                  "hover:bg-[#F7B3BC]",
+                  "hover:-translate-y-0.5",
+                  "hover:shadow-md",
+                  "active:scale-95"
+                )}
               >
-                <ShoppingBag className="w-5 h-5 text-ivory dark:text-navy" />
+                <ShoppingBag className="h-[18px] w-[18px]" />
+
                 {mounted && cartCount > 0 && (
-                  <span className="text-sm font-semibold text-ivory dark:text-navy">
+                  <span className="text-sm font-bold">
                     {cartCount > 9 ? "9+" : cartCount}
                   </span>
                 )}
@@ -214,35 +494,82 @@ export function Header() {
             </div>
           </div>
 
-          {/* Search Bar */}
+          {/* =================================================
+              SEARCH BAR
+          ================================================== */}
           {isSearchOpen && (
-            <div className="animate-slideDown pb-4">
+            <div className="pb-4">
               <div className="relative">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#A0D5E5]" />
+
                 <input
                   ref={searchRef}
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for watches, wallets, bags, perfumes..."
-                  className="w-full h-12 pl-12 pr-4 bg-ivory-dark dark:bg-navy-light border border-navy/20 dark:border-ivory/20 rounded-xl focus:outline-none focus:border-gold text-sm transition-colors"
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") closeSearch();
-                    if (e.key === "Enter" && searchQuery.trim()) {
-                      window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+                  onChange={(event) =>
+                    setSearchQuery(event.target.value)
+                  }
+                  placeholder="Search for toys, gifts, kids essentials..."
+                  className={cn(
+                    "h-12 w-full rounded-2xl",
+                    "border border-[#A0D5E5]/40",
+                    "bg-white/50",
+                    "pl-12 pr-12",
+                    "text-sm text-slate-800",
+                    "placeholder:text-slate-400",
+                    "outline-none",
+                    "transition-all duration-200",
+                    "focus:border-[#A0D5E5]",
+                    "focus:ring-4 focus:ring-[#A0D5E5]/15"
+                  )}
+                  onKeyDown={(event: React.KeyboardEvent<HTMLInputElement>) => {
+                    if (event.key === "Escape") {
+                      closeSearch();
+                    }
+
+                    if (
+                      event.key === "Enter" &&
+                      searchQuery.trim().length > 0
+                    ) {
+                      const query = encodeURIComponent(searchQuery.trim());
+                      window.location.href = `/search?q=${query}`;
                     }
                   }}
                 />
+
                 <button
+                  type="button"
                   onClick={closeSearch}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-navy dark:hover:text-ivory transition-colors"
+                  aria-label="Close search"
+                  className={cn(
+                    "absolute right-3 top-1/2",
+                    "flex h-8 w-8 -translate-y-1/2",
+                    "items-center justify-center",
+                    "rounded-lg transition-colors",
+                    "hover:bg-[#F7B3BC]/50"
+                  )}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
+
               {searchQuery && (
-                <div className="mt-2 glass rounded-xl p-3 shadow-elevated text-sm">
-                  <p className="text-muted">Press Enter to search for "{searchQuery}"</p>
+                <div
+                  className={cn(
+                    "mt-2 rounded-xl",
+                    "border border-[#A0D5E5]/20",
+                    "bg-[#FAF8EA]",
+                    "p-3",
+                    "text-sm",
+                    "shadow-md"
+                  )}
+                >
+                  <p className="text-slate-500">
+                    Press Enter to search for{" "}
+                    <span className="font-semibold text-slate-800">
+                      "{searchQuery}"
+                    </span>
+                  </p>
                 </div>
               )}
             </div>
@@ -250,57 +577,234 @@ export function Header() {
         </div>
       </header>
 
-      {/* Mobile Menu Overlay */}
+      {/* =====================================================
+          MOBILE MENU OVERLAY
+      ====================================================== */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-navy/50 backdrop-blur-sm" onClick={closeMobileMenu} />
-          <div className="absolute left-0 top-0 h-full w-80 max-w-full bg-ivory dark:bg-navy shadow-elevated overflow-y-auto animate-slideInLeft">
-            <div className="flex items-center justify-between p-5 border-b border-navy/10 dark:border-ivory/10">
-              <span className="font-serif text-2xl font-bold tracking-[0.15em]">LUXEN</span>
-              <button onClick={closeMobileMenu} className="p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10">
-                <X className="w-5 h-5" />
+        <div className="fixed inset-0 z-[60] lg:hidden">
+          {/* Overlay */}
+          <div
+            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+            onClick={closeMobileMenu}
+          />
+
+          {/* Drawer */}
+          <div
+            className={cn(
+              "absolute left-0 top-0",
+              "h-full w-[320px] max-w-[88vw]",
+              "overflow-y-auto",
+              "bg-[#FAF8EA]",
+              "shadow-[10px_0_50px_rgba(30,50,60,0.18)]"
+            )}
+          >
+            {/* Mobile header */}
+            <div
+              className={cn(
+                "sticky top-0 z-10",
+                "flex items-center justify-between",
+                "border-b border-[#A0D5E5]/20",
+                "bg-[#FAF8EA]",
+                "px-5 py-5"
+              )}
+            >
+              <Link
+                href="/"
+                onClick={closeMobileMenu}
+                className="flex flex-col"
+              >
+                <span className="font-serif text-2xl font-bold tracking-[0.06em] text-[#A0D5E5]">
+                  kidstoycastle
+                </span>
+
+                <div className="mt-1 flex items-center gap-1.5">
+                  <span className="h-px w-4 bg-[#F6DD83]" />
+
+                  <span className="text-[7px] font-semibold uppercase tracking-[0.25em] text-slate-500">
+                    Premium Products
+                  </span>
+
+                  <span className="h-px w-4 bg-[#F6DD83]" />
+                </div>
+              </Link>
+
+              <button
+                type="button"
+                onClick={closeMobileMenu}
+                aria-label="Close menu"
+                className={cn(
+                  "flex h-9 w-9 items-center justify-center",
+                  "rounded-xl bg-[#F7B3BC]/70",
+                  "transition-colors",
+                  "hover:bg-[#F7B3BC]"
+                )}
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="p-4 space-y-1">
-              {NAV_MENU.map((item) => (
-                <div key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gold/10 hover:text-gold font-medium transition-colors"
-                  >
-                    <span>{item.label}</span>
-                    {item.badge && <span className="badge-new">{item.badge}</span>}
-                  </Link>
-                  {item.children.length > 0 && (
-                    <div className="ml-4 mt-1 space-y-1">
-                      {item.children.map((child) => (
-                        <Link
-                          key={child.label}
-                          href={child.href}
-                          className="block px-4 py-2 text-sm text-muted hover:text-gold transition-colors rounded-lg"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+
+            {/* Navigation */}
+            <nav className="p-4">
+              <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                Navigation
+              </div>
+
+              <div className="space-y-1">
+                {typedNavMenu.map((item) => (
+                  <div key={item.label}>
+                    <Link
+                      href={item.href}
+                      onClick={closeMobileMenu}
+                      className={cn(
+                        "flex items-center justify-between",
+                        "rounded-xl px-4 py-3.5",
+                        "font-semibold",
+                        "transition-colors duration-200",
+                        pathname === item.href
+                          ? "bg-[#F6DD83]/70 text-slate-900"
+                          : "text-slate-700",
+                        "hover:bg-[#F7B3BC]/40",
+                        "hover:text-slate-900"
+                      )}
+                    >
+                      <span>{item.label}</span>
+
+                      <span className="flex items-center gap-2">
+                        {item.badge && (
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5",
+                              "text-[9px] font-bold",
+                              item.badge === "New"
+                                ? "bg-[#F7B3BC]"
+                                : "bg-[#F6DD83]"
+                            )}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+
+                        {item.children.length > 0 && (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </span>
+                    </Link>
+
+                    {/* Children */}
+                    {item.children.length > 0 && (
+                      <div className="ml-5 mt-1 space-y-0.5 border-l-2 border-[#A0D5E5]/30 pl-2">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.label}
+                            href={child.href}
+                            onClick={closeMobileMenu}
+                            className={cn(
+                              "block rounded-lg px-4 py-2.5",
+                              "text-sm text-slate-500",
+                              "transition-colors",
+                              "hover:bg-[#A0D5E5]/20",
+                              "hover:text-slate-800"
+                            )}
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </nav>
-            <div className="p-4 border-t border-navy/10 dark:border-ivory/10 space-y-3">
-              <Link href="/account" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gold/10 hover:text-gold transition-colors">
-                <User className="w-5 h-5" /> My Account
-              </Link>
-              <Link href="/wishlist" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gold/10 hover:text-gold transition-colors">
-                <Heart className="w-5 h-5" /> Wishlist {mounted && wishlistCount > 0 && `(${wishlistCount})`}
-              </Link>
-              <button
-                onClick={toggleDarkMode}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-gold/10 hover:text-gold transition-colors w-full text-left"
-              >
-                {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-                {isDarkMode ? "Light Mode" : "Dark Mode"}
-              </button>
+
+            {/* Account */}
+            <div className="mx-4 border-t border-[#A0D5E5]/20 pt-4">
+              <div className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                My Space
+              </div>
+
+              <div className="space-y-1">
+                <Link
+                  href="/account"
+                  onClick={closeMobileMenu}
+                  className={cn(
+                    "flex items-center gap-3",
+                    "rounded-xl px-4 py-3",
+                    "text-sm font-medium text-slate-700",
+                    "transition-colors",
+                    "hover:bg-[#A0D5E5]/25"
+                  )}
+                >
+                  <User className="h-5 w-5 text-[#A0D5E5]" />
+                  My Account
+                </Link>
+
+                <Link
+                  href="/wishlist"
+                  onClick={closeMobileMenu}
+                  className={cn(
+                    "flex items-center justify-between",
+                    "rounded-xl px-4 py-3",
+                    "text-sm font-medium text-slate-700",
+                    "transition-colors",
+                    "hover:bg-[#F7B3BC]/30"
+                  )}
+                >
+                  {/* <span className="flex items-center gap-3">
+                    <Heart className="h-5 w-5 text-[#F7B3BC]" />
+                    Wishlist
+                  </span> */}
+
+                  {mounted && wishlistCount > 0 && (
+                    <span className="rounded-full bg-[#F7B3BC] px-2 py-0.5 text-xs font-bold">
+                      {wishlistCount}
+                    </span>
+                  )}
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={toggleDarkMode}
+                  className={cn(
+                    "flex w-full items-center gap-3",
+                    "rounded-xl px-4 py-3",
+                    "text-left text-sm font-medium text-slate-700",
+                    "transition-colors",
+                    "hover:bg-[#F6DD83]/40"
+                  )}
+                >
+                  {isDarkMode ? (
+                    <Sun className="h-5 w-5 text-[#F6DD83]" />
+                  ) : (
+                    <Moon className="h-5 w-5 text-[#A0D5E5]" />
+                  )}
+
+                  {isDarkMode ? "Light Mode" : "Dark Mode"}
+                </button>
+              </div>
+            </div>
+
+            {/* Help card */}
+            <div className="p-4">
+              <div className="rounded-2xl border border-[#A0D5E5]/30 bg-[#A0D5E5]/20 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F6DD83]">
+                    <Phone className="h-4 w-4 text-slate-800" />
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
+                      Need Help?
+                    </p>
+
+                    <a
+                      href="tel:+8801819788257"
+                      className="text-sm font-bold text-slate-800"
+                    >
+                      +880 1819-788257
+                    </a>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

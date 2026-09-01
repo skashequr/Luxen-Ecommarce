@@ -125,3 +125,22 @@ export async function deleteProduct(id: string) {
   revalidateStorefront();
   return { ok: true };
 }
+
+export async function reorderProducts(
+  productIds: string[]
+): Promise<{ ok: boolean; error?: string }> {
+  await requireAdmin();
+  await connectDB();
+
+  try {
+    // Update displayOrder for each product based on position in array
+    for (let i = 0; i < productIds.length; i++) {
+      await Product.findByIdAndUpdate(productIds[i], { displayOrder: i });
+    }
+    revalidateStorefront();
+    return { ok: true };
+  } catch (error) {
+    console.error("Reorder error:", error);
+    return { ok: false, error: "Failed to reorder products" };
+  }
+}

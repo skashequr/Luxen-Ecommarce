@@ -30,7 +30,7 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: "i2", url: "/images/products/watch-1-2.jpg", alt: "Luxen Prestige Chronograph side" },
     ],
     variants: [
-      { id: "v1", color: "Gold", colorHex: "#C9A84C", stock: 15, sku: "LXN-WAT-00001-GLD" },
+      { id: "v1", color: "Gold", colorHex: "#a0d5e9", stock: 15, sku: "LXN-WAT-00001-GLD" },
       { id: "v2", color: "Silver", colorHex: "#C0C0C0", stock: 8, sku: "LXN-WAT-00001-SLV" },
       { id: "v3", color: "Black", colorHex: "#2C2C2C", stock: 12, sku: "LXN-WAT-00001-BLK" },
     ],
@@ -141,9 +141,9 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: "i6", url: "/images/products/bag-1.jpg", alt: "Luxen Tote Bag", isPrimary: true },
     ],
     variants: [
-      { id: "v9", color: "Ivory", colorHex: "#F7F5F0", stock: 20, sku: "LXN-BAG-00001-IVR" },
+      { id: "v9", color: "Ivory", colorHex: "#faf8ea", stock: 20, sku: "LXN-BAG-00001-IVR" },
       { id: "v10", color: "Black", colorHex: "#1a1a1a", stock: 15, sku: "LXN-BAG-00001-BLK" },
-      { id: "v11", color: "Navy", colorHex: "#0A1628", stock: 10, sku: "LXN-BAG-00001-NVY" },
+      { id: "v11", color: "Cream", colorHex: "#faf8ea", stock: 10, sku: "LXN-BAG-00001-CRM" },
     ],
     sku: "LXN-BAG-00001",
     stock: 45,
@@ -167,7 +167,7 @@ export const MOCK_PRODUCTS: Product[] = [
       { id: "i7", url: "/images/products/sunglasses-1.jpg", alt: "Luxen Aviator Sunglasses", isPrimary: true },
     ],
     variants: [
-      { id: "v12", color: "Gold/Brown", colorHex: "#C9A84C", stock: 35, sku: "LXN-SUN-00001-GLD" },
+      { id: "v12", color: "Gold/Brown", colorHex: "#a0d5e9", stock: 35, sku: "LXN-SUN-00001-GLD" },
       { id: "v13", color: "Silver/Grey", colorHex: "#C0C0C0", stock: 28, sku: "LXN-SUN-00001-SLV" },
     ],
     sku: "LXN-SUN-00001",
@@ -354,16 +354,16 @@ export const CATEGORY_GROUPS: Record<
   string,
   { name: string; description: string; slugs: string[] }
 > = {
-  fashion: {
-    name: "Fashion",
-    description: "Apparel, bags, wallets & sunglasses — curated for everyday luxury.",
-    slugs: ["mens-apparel", "womens-apparel", "bags", "wallets", "sunglasses"],
-  },
-  beauty: {
-    name: "Beauty",
-    description: "Premium perfumes and cosmetics for your signature look.",
-    slugs: ["perfumes", "cosmetics"],
-  },
+  // fashion: {
+  //   name: "Fashion",
+  //   description: "Apparel, bags, wallets & sunglasses — curated for everyday luxury.",
+  //   slugs: ["mens-apparel", "womens-apparel", "bags", "wallets", "sunglasses"],
+  // },
+  // beauty: {
+  //   name: "Beauty",
+  //   description: "Premium perfumes and cosmetics for your signature look.",
+  //   slugs: ["perfumes", "cosmetics"],
+  // },
 };
 
 export const NAV_MENU = [
@@ -373,50 +373,50 @@ export const NAV_MENU = [
     badge: "New",
     children: [],
   },
-  {
-    label: "Watches",
-    href: "/category/watches",
-    children: [],
-  },
-  {
-    label: "Fashion",
-    href: "/category/fashion",
-    children: [
-      { label: "Men's Apparel", href: "/category/mens-apparel" },
-      { label: "Women's Apparel", href: "/category/womens-apparel" },
-      { label: "Bags", href: "/category/bags" },
-      { label: "Wallets", href: "/category/wallets" },
-      { label: "Sunglasses", href: "/category/sunglasses" },
-    ],
-  },
-  {
-    label: "Beauty",
-    href: "/category/beauty",
-    children: [
-      { label: "Perfumes", href: "/category/perfumes" },
-      { label: "Cosmetics", href: "/category/cosmetics" },
-    ],
-  },
-  {
-    label: "Lifestyle",
-    href: "/category/lifestyle-accessories",
-    children: [
-      { label: "Accessories", href: "/category/lifestyle-accessories" },
-      { label: "Gift Items", href: "/category/gift-items" },
-      { label: "Sunnah Items", href: "/category/sunnah-items" },
-    ],
-  },
+  // {
+  //   label: "Watches",
+  //   href: "/category/watches",
+  //   children: [],
+  // },
+  // {
+  //   label: "Fashion",
+  //   href: "/category/fashion",
+  //   children: [
+  //     { label: "Men's Apparel", href: "/category/mens-apparel" },
+  //     { label: "Women's Apparel", href: "/category/womens-apparel" },
+  //     { label: "Bags", href: "/category/bags" },
+  //     { label: "Wallets", href: "/category/wallets" },
+  //     { label: "Sunglasses", href: "/category/sunglasses" },
+  //   ],
+  // },
+  // {
+  //   label: "Beauty",
+  //   href: "/category/beauty",
+  //   children: [
+  //     { label: "Perfumes", href: "/category/perfumes" },
+  //     { label: "Cosmetics", href: "/category/cosmetics" },
+  //   ],
+  // },
+  // {
+  //   label: "Lifestyle",
+  //   href: "/category/lifestyle-accessories",
+  //   children: [
+  //     { label: "Accessories", href: "/category/lifestyle-accessories" },
+  //     { label: "Gift Items", href: "/category/gift-items" },
+  //     { label: "Sunnah Items", href: "/category/sunnah-items" },
+  //   ],
+  // },
   {
     label: "Sale",
     href: "/flash-sale",
     badge: "🔥",
     children: [],
   },
-  {
-    label: "Gadget Items",
-    href: "/category/gadgets",
-    children: [],
-  },
+  // {
+  //   label: "Gadget Items",
+  //   href: "/category/gadgets",
+  //   children: [],
+  // },
 ];
 
 export const FAQ_ITEMS = [

@@ -90,6 +90,7 @@ export function toProduct(doc: any): Product {
     weight: doc.weight ?? undefined,
     dimensions: doc.dimensions ?? undefined,
     material: doc.material ?? undefined,
+    displayOrder: doc.displayOrder ?? 0,
     createdAt: iso(doc.createdAt),
     updatedAt: iso(doc.updatedAt),
   };

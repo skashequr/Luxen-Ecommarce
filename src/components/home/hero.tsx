@@ -16,7 +16,7 @@ const slides = [
     ctaHref: "/new-arrivals",
     secondCta: "Explore Collection",
     secondCtaHref: "/category/watches",
-    bg: "from-navy via-navy-light to-[#1a2e50]",
+    bg: "from-[#f6dd83] via-[#f7b3bc] to-[#a0d5e9]",
     image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1920&q=80",
     accent: "Watches & Timepieces",
   },
@@ -29,7 +29,7 @@ const slides = [
     ctaHref: "/category/perfumes",
     secondCta: "Gift Sets",
     secondCtaHref: "/category/gift-items",
-    bg: "from-[#1a1a2e] via-navy to-[#16213e]",
+    bg: "from-[#faf8ea] via-blue to-[#a0d5e9]",
     image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1920&q=80",
     accent: "Luxury Fragrances",
   },
@@ -42,7 +42,7 @@ const slides = [
     ctaHref: "/category/bags",
     secondCta: "Men's Collection",
     secondCtaHref: "/category/wallets",
-    bg: "from-[#1C1008] via-[#2D1A0A] to-navy",
+    bg: "from-[#f7b3bc] via-[#f6dd83] to-[#a0d5e9]",
     image: "https://images.unsplash.com/photo-1547949003-9792a18a2601?auto=format&fit=crop&w=1920&q=80",
     accent: "Bags & Wallets",
   },
@@ -70,135 +70,576 @@ export function Hero() {
   const slide = slides[current];
 
   return (
-    <section className={`relative min-h-[90vh] lg:min-h-screen flex items-center bg-gradient-to-br ${slide.bg} overflow-hidden transition-all duration-700`}>
-      {/* Background image */}
-      {slides.map((s, i) => (
-        <Image
-          key={s.id}
-          src={s.image}
-          alt={s.accent}
-          fill
-          priority={i === 0}
-          sizes="100vw"
+    <section className="relative min-h-[720px] sm:min-h-[760px] lg:min-h-screen overflow-hidden bg-[#FAF8EA]">
+
+  {/* =====================================================
+      SINGLE RESPONSIVE BACKGROUND IMAGE
+      ===================================================== */}
+  <div className="absolute inset-0">
+
+    <Image
+      src="https://kazi-blubird.sfo2.cdn.digitaloceanspaces.com/deshi-commerce/media/770d1883-c65f-4790-b833-ffb207b1c2ac/CEZaPyPASG22P4Tzk4X0wNiCVJuUvq2iTSjY048p.jpg"
+      alt="Hero"
+      fill
+      priority
+      sizes="100vw"
+      className="
+        object-cover
+        object-[65%_center]
+        sm:object-[65%_center]
+        lg:object-center
+      "
+    />
+
+  </div>
+
+
+  {/* =====================================================
+      RESPONSIVE READABILITY OVERLAY
+      ===================================================== */}
+
+  {/* Desktop: text side gets strong cream gradient */}
+  <div
+    className="
+      absolute inset-0
+      bg-gradient-to-r
+      from-[#FAF8EA]
+      via-[#FAF8EA]/90
+      via-[45%]
+      to-transparent
+      lg:block
+    "
+  />
+
+  {/* Mobile: soft cream gradient from bottom */}
+  <div
+    className="
+      absolute inset-0
+      bg-gradient-to-t
+      from-[#FAF8EA]
+      via-[#FAF8EA]/85
+      via-[55%]
+      to-transparent
+      lg:hidden
+    "
+  />
+
+
+  {/* Soft blue tint */}
+  <div className="absolute inset-0 bg-[#A0D5E5]/10 pointer-events-none" />
+
+
+  {/* =====================================================
+      DECORATIVE ELEMENTS
+      ===================================================== */}
+  <div className="absolute inset-0 pointer-events-none overflow-hidden">
+
+    {/* Yellow glow */}
+    <div
+      className="
+        absolute
+        -top-32
+        -left-32
+        w-80
+        h-80
+        rounded-full
+        bg-[#F6DD83]/20
+        blur-3xl
+      "
+    />
+
+    {/* Pink glow */}
+    <div
+      className="
+        absolute
+        -bottom-32
+        -right-20
+        w-96
+        h-96
+        rounded-full
+        bg-[#F7B3BC]/20
+        blur-3xl
+      "
+    />
+
+    {/* Blue glow */}
+    <div
+      className="
+        absolute
+        top-1/2
+        right-1/4
+        w-72
+        h-72
+        rounded-full
+        bg-[#A0D5E5]/15
+        blur-3xl
+      "
+    />
+
+    {/* Decorative circles */}
+    <div
+      className="
+        absolute
+        top-20
+        right-8
+        sm:right-16
+        lg:right-24
+        w-20
+        h-20
+        sm:w-28
+        sm:h-28
+        rounded-full
+        border-2
+        border-[#F6DD83]/30
+      "
+    />
+
+    <div
+      className="
+        absolute
+        bottom-20
+        left-5
+        sm:left-10
+        w-16
+        h-16
+        sm:w-24
+        sm:h-24
+        rounded-full
+        border-2
+        border-[#F7B3BC]/30
+      "
+    />
+
+  </div>
+
+
+  {/* =====================================================
+      CONTENT
+      ===================================================== */}
+  <div
+    className="
+      container
+      mx-auto
+      px-5
+      sm:px-8
+      lg:px-10
+      relative
+      z-10
+      min-h-[720px]
+      sm:min-h-[760px]
+      lg:min-h-screen
+      flex
+      items-center
+    "
+  >
+
+    <div className="w-full max-w-3xl pt-16 sm:pt-20 lg:pt-0">
+
+      {/* =================================================
+          ACCENT TAG
+          ================================================= */}
+      <div
+        className="inline-flex items-center gap-3 mb-5 animate-fadeInUp"
+        style={{ animationDelay: "0.1s" }}
+      >
+
+        <span className="block w-8 sm:w-12 h-[2px] rounded-full bg-[#F6DD83]" />
+
+        <span
+          className="
+            text-[#A0D5E5]
+            text-xs
+            sm:text-sm
+            font-bold
+            tracking-[0.16em]
+            uppercase
+          "
+        >
+          {slide.accent}
+        </span>
+
+      </div>
+
+
+      {/* =================================================
+          SUBTITLE
+          ================================================= */}
+      <p
+        className="
+          text-[#A0D5E5]
+          text-sm
+          sm:text-base
+          lg:text-lg
+          font-semibold
+          mb-3
+          max-w-xl
+          animate-fadeInUp
+        "
+        style={{ animationDelay: "0.2s" }}
+      >
+        {slide.subtitle}
+      </p>
+
+
+      {/* =================================================
+          TITLE
+          ================================================= */}
+      <h1
+        className="
+          font-serif
+          text-4xl
+          sm:text-5xl
+          md:text-6xl
+          lg:text-7xl
+          font-bold
+          leading-[1.05]
+          mb-5
+          sm:mb-6
+          max-w-3xl
+          animate-fadeInUp
+        "
+        style={{ animationDelay: "0.3s" }}
+      >
+
+        {slide.title.split("\n").map((line, i) => (
+
+          <span key={i} className="block">
+
+            {i === 1 ? (
+
+              <span
+                className="
+                  bg-gradient-to-r
+                  from-[#F6DD83]
+                  via-[#F7B3BC]
+                  to-[#A0D5E5]
+                  bg-clip-text
+                  text-transparent
+                "
+              >
+                {line}
+              </span>
+
+            ) : (
+
+              <span className="text-[#A0D5E5]">
+                {line}
+              </span>
+
+            )}
+
+          </span>
+
+        ))}
+
+      </h1>
+
+
+      {/* =================================================
+          DESCRIPTION
+          ================================================= */}
+      <p
+        className="
+          text-[#A0D5E5]
+          text-sm
+          sm:text-base
+          lg:text-lg
+          font-medium
+          max-w-xl
+          mb-7
+          sm:mb-8
+          leading-relaxed
+          animate-fadeInUp
+        "
+        style={{ animationDelay: "0.4s" }}
+      >
+        {slide.description}
+      </p>
+
+
+      {/* =================================================
+          CTA BUTTONS
+          ================================================= */}
+      <div
+        className="
+          flex
+          flex-col
+          xs:flex-row
+          sm:flex-row
+          flex-wrap
+          gap-3
+          sm:gap-4
+          animate-fadeInUp
+        "
+        style={{ animationDelay: "0.5s" }}
+      >
+
+        {/* PRIMARY CTA */}
+        <Button
+          href={slide.ctaHref}
+          size="lg"
+          rightIcon={<ArrowRight className="w-4 h-4" />}
+          className="
+            w-full
+            xs:w-auto
+            sm:w-auto
+            bg-[#F6DD83]
+            text-[#A0D5E5]
+            border-2
+            border-[#F6DD83]
+            shadow-lg
+            shadow-[#F6DD83]/20
+            hover:bg-[#F7B3BC]
+            hover:border-[#F7B3BC]
+            hover:text-[#A0D5E5]
+            hover:-translate-y-1
+            transition-all
+            duration-300
+          "
+        >
+          {slide.cta}
+        </Button>
+
+
+        {/* SECONDARY CTA */}
+        {/* <Button
+          href={slide.secondCtaHref}
+          size="lg"
+          variant="outline"
+          className="
+            w-full
+            xs:w-auto
+            sm:w-auto
+            border-2
+            border-[#A0D5E5]
+            bg-[#FAF8EA]/80
+            backdrop-blur-sm
+            text-[#000000]
+            hover:bg-[#F7B3BC]
+            hover:border-[#F7B3BC]
+            hover:text-[#A0D5E5]
+            transition-all
+            duration-300
+          "
+        >
+          {slide.secondCta}
+        </Button> */}
+
+      </div>
+
+
+      {/* =================================================
+          TRUST BADGES
+          ================================================= */}
+      <div
+        className="
+          flex
+          flex-wrap
+          gap-x-5
+          sm:gap-x-6
+          gap-y-3
+          mt-8
+          sm:mt-10
+          animate-fadeInUp
+        "
+        style={{ animationDelay: "0.6s" }}
+      >
+
+        {[
+          "100% Authentic",
+          "Free Shipping ৳2000+",
+          "7-Day Returns",
+        ].map((badge, index) => (
+
+          <div
+            key={badge}
+            className="flex items-center gap-2"
+          >
+
+            <div
+              className={cn(
+                "w-6 h-6 rounded-full flex items-center justify-center shrink-0",
+
+                index === 0 &&
+                  "bg-[#F6DD83]/60",
+
+                index === 1 &&
+                  "bg-[#A0D5E5]/40",
+
+                index === 2 &&
+                  "bg-[#F7B3BC]/60"
+              )}
+            >
+
+              <span className="text-[#A0D5E5] text-xs font-bold">
+                ✓
+              </span>
+
+            </div>
+
+            <span
+              className="
+                text-[#A0D5E5]
+                text-[11px]
+                sm:text-xs
+                font-semibold
+              "
+            >
+              {badge}
+            </span>
+
+          </div>
+
+        ))}
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  {/* =====================================================
+      SLIDER CONTROLS
+      ===================================================== */}
+  <div
+    className="
+      absolute
+      bottom-5
+      sm:bottom-7
+      left-1/2
+      -translate-x-1/2
+      flex
+      items-center
+      gap-3
+      z-20
+    "
+  >
+
+    {/* Previous */}
+    <button
+      onClick={prev}
+      aria-label="Previous slide"
+      className="
+        w-9
+        h-9
+        sm:w-10
+        sm:h-10
+        rounded-full
+        border
+        border-[#A0D5E5]/50
+        bg-[#FAF8EA]/80
+        backdrop-blur-sm
+        flex
+        items-center
+        justify-center
+        text-[#A0D5E5]
+        hover:bg-[#F6DD83]
+        hover:border-[#F6DD83]
+        transition-all
+        duration-300
+      "
+    >
+      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+    </button>
+
+
+    {/* Indicators */}
+    <div className="flex items-center gap-2">
+
+      {slides.map((_, i) => (
+
+        <button
+          key={i}
+          onClick={() => goTo(i)}
+          aria-label={`Go to slide ${i + 1}`}
           className={cn(
-            "object-cover transition-opacity duration-700",
-            i === current ? "opacity-100" : "opacity-0"
+            "rounded-full transition-all duration-300",
+
+            i === current
+              ? "w-7 sm:w-8 h-2 bg-[#F6DD83]"
+              : "w-2 h-2 bg-[#A0D5E5]/50 hover:bg-[#F7B3BC]"
           )}
         />
+
       ))}
-      {/* Dark gradient overlay for text legibility */}
-      <div className={`absolute inset-0 bg-gradient-to-br ${slide.bg} opacity-80`} />
-      <div className="absolute inset-0 bg-gradient-to-r from-navy/90 via-navy/50 to-transparent" />
 
-      {/* Background decorative elements */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-20 right-20 w-96 h-96 rounded-full border border-gold" />
-        <div className="absolute bottom-10 left-10 w-64 h-64 rounded-full border border-gold" />
-        <div className="absolute top-1/2 right-1/3 w-32 h-32 rounded-full bg-gold/20 blur-3xl" />
-      </div>
+    </div>
 
-      {/* Gold shimmer overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gold/5 to-transparent opacity-50" />
 
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="max-w-3xl">
-          {/* Accent tag */}
-          <div className="inline-flex items-center gap-2 mb-6 animate-fadeInUp" style={{ animationDelay: "0.1s" }}>
-            <div className="h-px w-12 bg-gold" />
-            <span className="text-gold text-sm font-medium tracking-[0.2em] uppercase">
-              {slide.accent}
-            </span>
-          </div>
+    {/* Next */}
+    <button
+      onClick={next}
+      aria-label="Next slide"
+      className="
+        w-9
+        h-9
+        sm:w-10
+        sm:h-10
+        rounded-full
+        border
+        border-[#A0D5E5]/50
+        bg-[#FAF8EA]/80
+        backdrop-blur-sm
+        flex
+        items-center
+        justify-center
+        text-[#A0D5E5]
+        hover:bg-[#F7B3BC]
+        hover:border-[#F7B3BC]
+        transition-all
+        duration-300
+      "
+    >
+      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+    </button>
 
-          {/* Subtitle */}
-          <p className="text-ivory/70 text-base lg:text-lg mb-3 animate-fadeInUp" style={{ animationDelay: "0.2s" }}>
-            {slide.subtitle}
-          </p>
+  </div>
 
-          {/* Title */}
-          <h1
-            className="font-serif text-4xl sm:text-5xl lg:text-7xl font-bold text-ivory leading-tight mb-6 animate-fadeInUp"
-            style={{ animationDelay: "0.3s" }}
-          >
-            {slide.title.split("\n").map((line, i) => (
-              <span key={i} className="block">
-                {i === 1 ? (
-                  <span className="text-gold-gradient">{line}</span>
-                ) : line}
-              </span>
-            ))}
-          </h1>
 
-          {/* Description */}
-          <p
-            className="text-ivory/70 text-base lg:text-lg max-w-xl mb-8 leading-relaxed animate-fadeInUp"
-            style={{ animationDelay: "0.4s" }}
-          >
-            {slide.description}
-          </p>
+  {/* =====================================================
+      SCROLL INDICATOR
+      ===================================================== */}
+  <div
+    className="
+      absolute
+      bottom-8
+      right-8
+      hidden
+      lg:flex
+      flex-col
+      items-center
+      gap-2
+      z-20
+    "
+  >
 
-          {/* CTAs */}
-          <div className="flex flex-wrap gap-4 animate-fadeInUp" style={{ animationDelay: "0.5s" }}>
-            <Button href={slide.ctaHref} variant="gold" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-              {slide.cta}
-            </Button>
-            <Button
-              href={slide.secondCtaHref}
-              variant="outline"
-              size="lg"
-              className="border-ivory/40 text-ivory hover:bg-ivory/10 hover:border-ivory"
-            >
-              {slide.secondCta}
-            </Button>
-          </div>
+    <span
+      className="
+        text-[#A0D5E5]/70
+        text-xs
+        tracking-[0.2em]
+        uppercase
+        rotate-90
+        mb-4
+      "
+    >
+      Scroll
+    </span>
 
-          {/* Trust badges */}
-          <div className="flex flex-wrap gap-6 mt-12 animate-fadeInUp" style={{ animationDelay: "0.6s" }}>
-            {["100% Authentic", "Free Shipping ৳2000+", "7-Day Returns"].map((badge) => (
-              <div key={badge} className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-full bg-gold/20 flex items-center justify-center">
-                  <span className="text-gold text-xs">✓</span>
-                </div>
-                <span className="text-ivory/60 text-xs font-medium">{badge}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+    <div
+      className="
+        w-px
+        h-16
+        bg-gradient-to-b
+        from-[#A0D5E5]/60
+        to-transparent
+      "
+    />
 
-      {/* Slide Controls */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-10">
-        <button
-          onClick={prev}
-          className="w-10 h-10 rounded-full border border-ivory/20 hover:border-gold flex items-center justify-center text-ivory hover:text-gold transition-all"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-        <div className="flex gap-2">
-          {slides.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => goTo(i)}
-              className={cn(
-                "rounded-full transition-all duration-300",
-                i === current ? "w-8 h-2 bg-gold" : "w-2 h-2 bg-ivory/40 hover:bg-ivory/60"
-              )}
-            />
-          ))}
-        </div>
-        <button
-          onClick={next}
-          className="w-10 h-10 rounded-full border border-ivory/20 hover:border-gold flex items-center justify-center text-ivory hover:text-gold transition-all"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      </div>
+  </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 right-8 hidden lg:flex flex-col items-center gap-2">
-        <span className="text-ivory/40 text-xs tracking-[0.2em] uppercase rotate-90 mb-4">Scroll</span>
-        <div className="w-px h-16 bg-gradient-to-b from-ivory/40 to-transparent" />
-      </div>
-    </section>
+</section>
+
   );
 }

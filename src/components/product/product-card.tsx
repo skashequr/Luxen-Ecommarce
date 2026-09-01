@@ -16,94 +16,183 @@ interface ProductCardProps {
   className?: string;
 }
 
-export function ProductCard({ product, className }: ProductCardProps) {
+export function ProductCard({
+  product,
+  className,
+}: ProductCardProps) {
   const [isHovered, setIsHovered] = useState(false);
+
   const router = useRouter();
+
   const { addItem } = useCartStore();
   const { toggleItem, isWishlisted } = useWishlistStore();
+
   const wishlisted = isWishlisted(product.id);
+
   const discount = product.comparePrice
     ? calculateDiscount(product.comparePrice, product.price)
     : 0;
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+
     addItem(product, 1);
+
     toast.success(`${product.name} added to cart!`);
   };
 
   const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
+
     toggleItem(product);
-    toast.info(wishlisted ? "Removed from wishlist" : "Added to wishlist");
+
+    toast.info(
+      wishlisted
+        ? "Removed from wishlist"
+        : "Added to wishlist"
+    );
   };
 
   return (
     <div
       className={cn(
-        "group relative rounded-2xl overflow-hidden bg-ivory-dark dark:bg-navy-light card-hover",
+        "group relative overflow-hidden rounded-2xl",
+        "bg-[#FAF8EA]",
+        "border border-[#A0D5E5]/30",
+        "transition-all duration-300",
+        "hover:border-[#A0D5E5]/70",
+        "hover:-translate-y-1",
+        "hover:shadow-[0_12px_35px_rgba(160,213,229,0.18)]",
         className
       )}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       <Link href={`/product/${product.slug}`}>
-        {/* Image */}
-        <div className="product-zoom-container relative aspect-[4/5] overflow-hidden bg-navy/5 dark:bg-ivory/5">
+        {/* ================= IMAGE ================= */}
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#A0D5E5]/10">
           {product.images[0] ? (
             <Image
               src={product.images[0].url}
               alt={product.images[0].alt}
               fill
-              className="object-cover"
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className={cn(
+                "object-cover transition-transform duration-700 ease-out",
+                isHovered && "scale-105"
+              )}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-6xl opacity-30">{getProductEmoji(product.category.slug)}</span>
+              <span className="text-6xl opacity-30">
+                {getProductEmoji(product.category.slug)}
+              </span>
             </div>
           )}
 
-          {/* Badges */}
-          <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-            {product.isNew && <span className="badge-new">New</span>}
-            {product.isBestSeller && <span className="badge-bestseller">Best Seller</span>}
-            {discount > 0 && <span className="badge-sale">-{discount}%</span>}
-          </div>
-
-          {/* Actions overlay */}
+          {/* ================= IMAGE OVERLAY ================= */}
           <div
             className={cn(
-              "absolute inset-x-0 bottom-0 flex gap-2 p-3 transition-all duration-300",
-              isHovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+              "absolute inset-0",
+              "bg-gradient-to-t from-[#2f3a3d]/25 via-transparent to-transparent",
+              "transition-opacity duration-300",
+              isHovered ? "opacity-100" : "opacity-0"
+            )}
+          />
+
+          {/* ================= BADGES ================= */}
+          <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+            {product.isNew && (
+              <span className="inline-flex items-center rounded-full bg-[#A0D5E5] text-[#2f3a3d] px-3 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm">
+                New
+              </span>
+            )}
+
+            {product.isBestSeller && (
+              <span className="inline-flex items-center rounded-full bg-[#F6DD83] text-[#2f3a3d] px-3 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm">
+                Best Seller
+              </span>
+            )}
+
+            {discount > 0 && (
+              <span className="inline-flex items-center rounded-full bg-[#F7B3BC] text-[#2f3a3d] px-3 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm">
+                -{discount}%
+              </span>
+            )}
+          </div>
+
+          {/* ================= QUICK ACTIONS ================= */}
+          <div
+            className={cn(
+              "absolute inset-x-0 bottom-0 z-10",
+              "flex gap-2 p-3",
+              "transition-all duration-300",
+              isHovered
+                ? "translate-y-0 opacity-100"
+                : "translate-y-4 opacity-0"
             )}
           >
+            {/* Add to Bag */}
             <button
+              type="button"
               onClick={handleAddToCart}
-              className="flex-1 flex items-center justify-center gap-2 h-10 bg-navy text-ivory rounded-xl text-xs font-semibold hover:bg-gold hover:text-navy transition-all duration-200"
+              className={cn(
+                "flex-1 h-10 rounded-xl",
+                "flex items-center justify-center gap-2",
+                "bg-[#F6DD83] text-[#2f3a3d]",
+                "text-xs font-bold",
+                "shadow-lg",
+                "hover:bg-[#F7B3BC]",
+                "transition-all duration-200"
+              )}
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               Add to Bag
             </button>
+
+            {/* View Product */}
             <button
-              onClick={(e) => { e.preventDefault(); router.push(`/product/${product.slug}`); }}
-              className="w-10 h-10 flex items-center justify-center bg-ivory dark:bg-navy rounded-xl hover:bg-gold hover:text-navy transition-all duration-200"
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                router.push(`/product/${product.slug}`);
+              }}
+              className={cn(
+                "w-10 h-10 rounded-xl",
+                "flex items-center justify-center",
+                "bg-[#FAF8EA] text-[#2f3a3d]",
+                "border border-[#A0D5E5]/40",
+                "hover:bg-[#A0D5E5]",
+                "transition-all duration-200"
+              )}
+              aria-label="View product"
             >
               <Eye className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Content */}
+        {/* ================= PRODUCT CONTENT ================= */}
         <div className="p-4">
-          <p className="text-xs text-muted mb-1 font-medium uppercase tracking-wide">
+          {/* Category */}
+          <p className="text-[10px] text-[#A0D5E5] mb-1.5 font-bold uppercase tracking-[0.12em]">
             {product.category.name}
           </p>
-          <h3 className="font-medium text-sm line-clamp-2 mb-2 group-hover:text-gold transition-colors">
+
+          {/* Product Name */}
+          <h3
+            className={cn(
+              "font-medium text-sm leading-snug",
+              "line-clamp-2 mb-2",
+              "text-[#2f3a3d]",
+              "transition-colors duration-200",
+              isHovered && "text-[#A0D5E5]"
+            )}
+          >
             {product.name}
           </h3>
 
-          {/* Rating */}
+          {/* ================= RATING ================= */}
           <div className="flex items-center gap-1.5 mb-3">
             <div className="flex">
               {Array.from({ length: 5 }).map((_, i) => (
@@ -112,61 +201,110 @@ export function ProductCard({ product, className }: ProductCardProps) {
                   className={cn(
                     "w-3 h-3",
                     i < Math.floor(product.rating)
-                      ? "fill-gold text-gold"
-                      : "fill-none text-muted"
+                      ? "fill-[#F6DD83] text-[#F6DD83]"
+                      : "fill-none text-[#A0D5E5]/50"
                   )}
                 />
               ))}
             </div>
-            <span className="text-xs text-muted">({product.reviewCount})</span>
+
+            <span className="text-[11px] text-[#6f7779]">
+              ({product.reviewCount})
+            </span>
           </div>
 
-          {/* Price */}
+          {/* ================= PRICE ================= */}
           <div className="flex items-center gap-2">
-            <span className="text-gold font-bold text-base">{formatPrice(product.price)}</span>
+            <span className="text-[#2f3a3d] font-bold text-base">
+              {formatPrice(product.price)}
+            </span>
+
             {product.comparePrice && (
-              <span className="text-muted text-xs line-through">{formatPrice(product.comparePrice)}</span>
+              <span className="text-[#6f7779] text-xs line-through">
+                {formatPrice(product.comparePrice)}
+              </span>
             )}
           </div>
 
-          {/* Color variants preview */}
-          {product.variants && product.variants.some((v) => v.colorHex) && (
-            <div className="flex gap-1.5 mt-3">
-              {product.variants
-                .filter((v) => v.colorHex)
-                .slice(0, 5)
-                .map((v) => (
-                  <div
-                    key={v.id}
-                    className="w-4 h-4 rounded-full border border-navy/20 dark:border-ivory/20"
-                    style={{ backgroundColor: v.colorHex }}
-                    title={v.color}
-                  />
-                ))}
-              {(product.variants?.filter((v) => v.colorHex).length ?? 0) > 5 && (
-                <span className="text-xs text-muted self-center">+{(product.variants?.filter((v) => v.colorHex).length ?? 0) - 5}</span>
-              )}
-            </div>
-          )}
+          {/* ================= COLOR VARIANTS ================= */}
+          {product.variants &&
+            product.variants.some(
+              (v) => v.colorHex
+            ) && (
+              <div className="flex items-center gap-1.5 mt-3">
+                {product.variants
+                  .filter((v) => v.colorHex)
+                  .slice(0, 5)
+                  .map((v) => (
+                    <div
+                      key={v.id}
+                      className={cn(
+                        "w-4 h-4 rounded-full",
+                        "border border-[#A0D5E5]/50",
+                        "ring-1 ring-[#FAF8EA]"
+                      )}
+                      style={{
+                        backgroundColor: v.colorHex,
+                      }}
+                      title={v.color}
+                    />
+                  ))}
+
+                {(product.variants?.filter(
+                  (v) => v.colorHex
+                ).length ?? 0) > 5 && (
+                  <span className="text-[10px] text-[#6f7779] ml-1">
+                    +
+                    {(product.variants?.filter(
+                      (v) => v.colorHex
+                    ).length ?? 0) - 5}
+                  </span>
+                )}
+              </div>
+            )}
         </div>
       </Link>
 
-      {/* Wishlist button */}
+      {/* ================= WISHLIST ================= */}
       <button
+        type="button"
         onClick={handleWishlist}
-        className={cn(
-          "absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 z-10",
+        aria-label={
           wishlisted
-            ? "bg-red-50 dark:bg-red-900/30 text-red-500 shadow-sm"
-            : "bg-ivory/80 dark:bg-navy/80 text-muted hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30",
-          !isHovered && !wishlisted && "opacity-0 group-hover:opacity-100"
+            ? "Remove from wishlist"
+            : "Add to wishlist"
+        }
+        className={cn(
+          "absolute top-3 right-3 z-20",
+          "w-9 h-9 rounded-full",
+          "flex items-center justify-center",
+          "border transition-all duration-200",
+
+          wishlisted
+            ? "bg-[#F7B3BC] border-[#F7B3BC] text-[#2f3a3d]"
+            : "bg-[#FAF8EA]/90 border-[#A0D5E5]/30 text-[#6f7779]",
+
+          !isHovered &&
+            !wishlisted &&
+            "opacity-0 group-hover:opacity-100",
+
+          "hover:bg-[#F7B3BC]",
+          "hover:border-[#F7B3BC]",
+          "hover:text-[#2f3a3d]"
         )}
       >
-        <Heart className={cn("w-4 h-4", wishlisted && "fill-red-500")} />
+        <Heart
+          className={cn(
+            "w-4 h-4",
+            wishlisted && "fill-current"
+          )}
+        />
       </button>
     </div>
   );
 }
+
+/* ================= FALLBACK EMOJI ================= */
 
 function getProductEmoji(slug: string): string {
   const map: Record<string, string> = {
@@ -181,5 +319,6 @@ function getProductEmoji(slug: string): string {
     "lifestyle-accessories": "✨",
     "gift-items": "🎁",
   };
+
   return map[slug] ?? "🛍️";
 }

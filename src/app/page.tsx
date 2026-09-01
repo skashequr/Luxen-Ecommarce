@@ -38,9 +38,9 @@ export default async function HomePage() {
       <Header />
       <main>
         <Hero />
-        <Reveal>
+        {/* <Reveal>
           <CategoriesGrid categories={categories} />
-        </Reveal>
+        </Reveal> */}
         <Reveal>
           <ProductSection
             accent="Just Arrived"
@@ -51,10 +51,10 @@ export default async function HomePage() {
             viewAllLabel="All New Arrivals"
           />
         </Reveal>
-        <Reveal>
+        {/* <Reveal>
           <FlashSale products={flashSales} />
-        </Reveal>
-        <Reveal>
+        </Reveal> */}
+        {/* <Reveal>
           <ProductSection
             accent="Top Picks"
             title="Best Sellers"
@@ -64,8 +64,8 @@ export default async function HomePage() {
             viewAllLabel="View Best Sellers"
             dark
           />
-        </Reveal>
-        <Reveal>
+        </Reveal> */}
+        {/* <Reveal>
           <ProductSection
             accent="Curated For You"
             title="Featured Collection"
@@ -73,25 +73,25 @@ export default async function HomePage() {
             products={featured.length > 0 ? featured : fallback}
             viewAllHref="/new-arrivals"
           />
-        </Reveal>
-        <Reveal>
+        </Reveal> */}
+        {/* <Reveal>
           <BrandStory />
-        </Reveal>
-        <Reveal>
+        </Reveal> */}
+        {/* <Reveal>
           <WhyLuxen />
-        </Reveal>
+        </Reveal> */}
         <Reveal>
           <Reviews reviews={reviews} />
         </Reveal>
-        <Reveal>
+        {/* <Reveal>
           <BlogPreview posts={posts} />
-        </Reveal>
+        </Reveal> */}
         <Reveal>
           <FAQSection />
         </Reveal>
-        <Reveal>
+        {/* <Reveal>
           <Newsletter />
-        </Reveal>
+        </Reveal> */}
       </main>
       <Footer />
     </>

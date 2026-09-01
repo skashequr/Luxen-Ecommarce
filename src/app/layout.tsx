@@ -20,8 +20,8 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "Luxen — Premium Lifestyle & Fashion",
-    template: "%s | Luxen",
+    default: "kidstoycastle — Premium Lifestyle & Fashion",
+    template: "%s | kidstoycastle",
   },
   description:
     "Discover premium watches, wallets, bags, perfumes, and fashion accessories at Luxen. Bangladesh's finest luxury lifestyle brand with authentic products and fast delivery.",
@@ -30,26 +30,26 @@ export const metadata: Metadata = {
     "premium wallets BD",
     "fashion accessories Dhaka",
     "luxury brand Bangladesh",
-    "Luxen",
+    "kidstoycastle",
     "online shopping BD",
   ],
-  authors: [{ name: "Luxen" }],
-  creator: "Luxen",
-  publisher: "Luxen Bangladesh",
-  metadataBase: new URL("https://luxen.com.bd"),
+  authors: [{ name: "kidstoycastle" }],
+  creator: "kidstoycastle",
+  publisher: "kidstoycastle Bangladesh",
+  metadataBase: new URL("https://kidstoycastle.com"),
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://luxen.com.bd",
-    siteName: "Luxen",
-    title: "Luxen — Premium Lifestyle & Fashion",
+    url: "https://kidstoycastle.com",
+    siteName: "kidstoycastle",
+    title: "kidstoycastle — Premium Lifestyle & Fashion",
     description: "Bangladesh's finest luxury lifestyle & fashion brand. Premium quality, genuine products, fast delivery.",
     images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Luxen Premium Brand" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Luxen — Premium Lifestyle & Fashion",
+    title: "kidstoycastle — Premium Lifestyle & Fashion",
     description: "Bangladesh's finest luxury lifestyle & fashion brand.",
     images: ["/og-image.jpg"],
   },
@@ -68,8 +68,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F5F0" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A1628" },
+    { media: "(prefers-color-scheme: light)", color: "#faf8ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#faf8ea" },
   ],
   width: "device-width",
   initialScale: 1,

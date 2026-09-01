@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search, Edit2, Trash2, Package, ChevronUp, ChevronDown, X } from "lucide-react";
-import { deleteProduct as deleteProductAction } from "@/server/actions/products";
+import { Plus, Search, Edit2, Trash2, Package, ChevronUp, ChevronDown, X, GripHorizontal } from "lucide-react";
+import { deleteProduct as deleteProductAction, reorderProducts } from "@/server/actions/products";
 import { toast } from "@/components/ui/toaster";
 import { formatPrice } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -24,8 +24,11 @@ export function AdminProductsClient({
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"name" | "price" | "stock" | "date">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [orderedProducts, setOrderedProducts] = useState(products);
+  const [isReordering, setIsReordering] = useState(false);
 
-  const filtered = products
+  const filtered = orderedProducts
     .filter((p) => {
       const q = search.toLowerCase();
       const matchSearch = p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
@@ -45,6 +48,53 @@ export function AdminProductsClient({
       return sortDir === "asc" ? cmp : -cmp;
     });
 
+  const handleDragStart = (e: React.DragEvent, productId: string) => {
+    setDraggedId(productId);
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetId: string) => {
+    e.preventDefault();
+    if (!draggedId || draggedId === targetId) {
+      setDraggedId(null);
+      return;
+    }
+
+    // Reorder products
+    const draggedIndex = orderedProducts.findIndex((p) => p.id === draggedId);
+    const targetIndex = orderedProducts.findIndex((p) => p.id === targetId);
+
+    if (draggedIndex === -1 || targetIndex === -1) {
+      setDraggedId(null);
+      return;
+    }
+
+    const newOrder = [...orderedProducts];
+    const [dragged] = newOrder.splice(draggedIndex, 1);
+    newOrder.splice(targetIndex, 0, dragged);
+
+    setOrderedProducts(newOrder);
+    setDraggedId(null);
+
+    // Save to server
+    setIsReordering(true);
+    const result = await reorderProducts(newOrder.map((p) => p.id));
+    setIsReordering(false);
+
+    if (result.ok) {
+      toast.success("Products reordered successfully!");
+      router.refresh();
+    } else {
+      toast.error(result.error || "Failed to reorder products");
+      setOrderedProducts(products); // Revert on error
+    }
+  };
+
   const toggleSort = (col: typeof sortBy) => {
     if (sortBy === col) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     else { setSortBy(col); setSortDir("asc"); }
@@ -55,8 +105,8 @@ export function AdminProductsClient({
       ? sortDir === "asc" ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />
       : null;
 
-  const outOfStock = products.filter((p) => p.stock === 0).length;
-  const lowStock   = products.filter((p) => p.stock > 0 && p.stock < 10).length;
+  const outOfStock = orderedProducts.filter((p) => p.stock === 0).length;
+  const lowStock   = orderedProducts.filter((p) => p.stock > 0 && p.stock < 10).length;
 
   return (
     <div>
@@ -65,7 +115,7 @@ export function AdminProductsClient({
         <div>
           <h1 className="text-2xl font-bold text-navy dark:text-ivory">Products</h1>
           <p className="text-muted text-sm">
-            {products.length} total
+            {orderedProducts.length} total
             {outOfStock > 0 && <> · <span className="text-red-500">{outOfStock} out of stock</span></>}
             {lowStock > 0   && <> · <span className="text-yellow-500">{lowStock} low stock</span></>}
           </p>
@@ -77,6 +127,14 @@ export function AdminProductsClient({
           <Plus className="w-4 h-4" />
           Add Product
         </button>
+      </div>
+
+      {/* Reorder Info */}
+      <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl flex items-center gap-2">
+        <GripHorizontal className="w-4 h-4 text-blue-500 flex-shrink-0" />
+        <p className="text-xs text-blue-700 dark:text-blue-400">
+          <span className="font-semibold">Drag products</span> to reorder them. This affects their display order on product listing pages.
+        </p>
       </div>
 
       {/* Filters */}
@@ -117,6 +175,7 @@ export function AdminProductsClient({
           <table className="w-full text-sm">
             <thead className="bg-navy/5 dark:bg-ivory/5 text-left">
               <tr>
+                <th className="px-4 py-3 w-8"></th>
                 <th className="px-4 py-3 font-semibold text-muted text-xs uppercase tracking-wide cursor-pointer select-none" onClick={() => toggleSort("name")}>
                   <span className="flex items-center gap-1">Product <SortBtn col="name" /></span>
                 </th>
@@ -141,7 +200,21 @@ export function AdminProductsClient({
                   </td>
                 </tr>
               ) : filtered.map((p) => (
-                <tr key={p.id} className="hover:bg-gold/5 transition-colors">
+                <tr
+                  key={p.id}
+                  draggable
+                  onDragStart={(e) => handleDragStart(e, p.id)}
+                  onDragOver={handleDragOver}
+                  onDrop={(e) => handleDrop(e, p.id)}
+                  className={cn(
+                    "transition-colors cursor-move",
+                    draggedId === p.id ? "bg-gold/20 opacity-60" : "hover:bg-gold/5",
+                    isReordering && "opacity-75 pointer-events-none"
+                  )}
+                >
+                  <td className="px-4 py-3">
+                    <GripHorizontal className="w-4 h-4 text-muted" />
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center text-xl flex-shrink-0 overflow-hidden">
@@ -205,7 +278,7 @@ export function AdminProductsClient({
           </table>
         </div>
         <div className="px-4 py-3 border-t border-navy/5 dark:border-ivory/5 text-xs text-muted flex items-center justify-between">
-          <span>Showing {filtered.length} of {products.length} products</span>
+          <span>Showing {filtered.length} of {orderedProducts.length} products</span>
           {(search || catFilter !== "all" || stockFilter !== "all") && (
             <button
               onClick={() => { setSearch(""); setCatFilter("all"); setStockFilter("all"); }}

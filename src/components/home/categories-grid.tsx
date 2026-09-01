@@ -27,7 +27,9 @@ function imageFor(cat: Category): string {
 
 export function CategoriesGrid({ categories }: { categories: Category[] }) {
   return (
-    <section className="py-16 lg:py-24 container mx-auto px-4">
+    <div>
+      
+      <section className="py-16 lg:py-24 container mx-auto px-4">
       <div className="text-center mb-12">
         <div className="inline-flex items-center gap-3 mb-4">
           <div className="h-px w-12 bg-gold" />
@@ -83,5 +85,7 @@ export function CategoriesGrid({ categories }: { categories: Category[] }) {
         ))}
       </div>
     </section>
+
+    </div>
   );
 }

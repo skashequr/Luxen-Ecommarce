@@ -221,8 +221,8 @@ export function AdminFlashSalesClient({
       )}
 
       <style jsx>{`
-        .inp { width:100%; height:2.5rem; padding:0 0.75rem; border-radius:0.75rem; border:1px solid rgba(10,22,40,0.2); background:transparent; font-size:0.875rem; outline:none; transition:border-color 0.2s; }
-        .inp:focus { border-color:#C9A84C; }
+        .inp { width:100%; height:2.5rem; padding:0 0.75rem; border-radius:0.75rem; border:1px solid rgba(26,58,74,0.2); background:transparent; font-size:0.875rem; outline:none; transition:border-color 0.2s; }
+        .inp:focus { border-color:#a0d5e9; }
         .lbl { display:block; font-size:0.625rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; margin-bottom:0.375rem; }
       `}</style>
     </div>

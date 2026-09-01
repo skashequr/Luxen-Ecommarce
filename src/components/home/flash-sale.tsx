@@ -51,7 +51,7 @@ export function FlashSale({ products }: { products: FlashSaleProduct[] }) {
   if (products.length === 0) return null;
 
   return (
-    <section className="py-16 lg:py-24 bg-gradient-to-br from-navy via-navy-light to-[#0f1e38]">
+    <section className="py-16 lg:py-24 bg-gradient-to-br from-[#f6dd83] via-[#f7b3bc] to-[#a0d5e9]">
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6 mb-10">

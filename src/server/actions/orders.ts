@@ -101,6 +101,67 @@ export async function createOrder(
   return { ok: true, orderNumber };
 }
 
+export async function createAdminOrder(
+  input: CreateOrderInput & { status?: string; paymentStatus?: string }
+): Promise<{ ok: boolean; orderNumber?: string; error?: string }> {
+  await requireAdmin();
+  await connectDB();
+
+  if (!input.items?.length) return { ok: false, error: "Cart is empty." };
+  if (!input.fullName || !input.phone || !input.address || !input.city) {
+    return { ok: false, error: "Missing required shipping details." };
+  }
+
+  const orderNumber = generateOrderNumber();
+  await Order.create({
+    orderNumber,
+    customerEmail: input.email?.toLowerCase(),
+    items: input.items,
+    shippingAddress: {
+      fullName: input.fullName,
+      phone: input.phone,
+      email: input.email,
+      address: input.address,
+      area: input.area,
+      city: input.city,
+      district: input.district,
+      postalCode: input.postalCode,
+    },
+    subtotal: input.subtotal,
+    discount: input.discount ?? 0,
+    shipping: input.shipping ?? 0,
+    total: input.total,
+    couponCode: input.couponCode,
+    giftWrap: input.giftWrap ?? false,
+    orderNotes: input.orderNotes,
+    paymentMethod: input.paymentMethod ?? "cash_on_delivery",
+    paymentStatus: input.paymentStatus ?? "pending",
+    status: input.status ?? "pending",
+  });
+
+  // Upsert a customer record keyed by email.
+  if (input.email) {
+    await Customer.updateOne(
+      { email: input.email.toLowerCase() },
+      {
+        $set: {
+          name: input.fullName,
+          phone: input.phone,
+          city: input.city,
+          lastOrderAt: new Date(),
+        },
+        $inc: { ordersCount: 1, totalSpent: input.total },
+        $setOnInsert: { email: input.email.toLowerCase(), isActive: true },
+      },
+      { upsert: true }
+    );
+  }
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin/customers");
+  return { ok: true, orderNumber };
+}
+
 export async function updateOrderStatus(id: string, status: string) {
   await requireAdmin();
   await connectDB();

@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex flex-col items-center">
-            <span className="font-serif text-3xl font-bold text-ivory tracking-[0.2em]">LUXEN</span>
+            <span className="font-serif text-3xl font-bold text-ivory tracking-[0.2em]">kidstoycastle</span>
             <div className="h-px w-full bg-gold/40 my-2" />
             <span className="text-gold text-[10px] tracking-[0.35em] uppercase font-medium">Admin Panel</span>
           </div>
@@ -74,7 +74,7 @@ export default function AdminLoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="admin@luxen.com.bd"
+                  placeholder="suppergirl230@gmail.com"
                   className="w-full h-11 pl-10 pr-4 rounded-xl border border-navy/20 dark:border-ivory/20 bg-transparent focus:outline-none focus:border-gold transition-colors text-sm"
                 />
               </div>
@@ -122,7 +122,7 @@ export default function AdminLoginPage() {
 
           <div className="mt-6 p-3 bg-navy/5 dark:bg-ivory/5 rounded-xl">
             <p className="text-xs text-muted text-center">
-              <span className="font-semibold">Demo:</span> admin@luxen.com.bd / Luxen@2026
+              <span className="font-semibold">Demo:</span> suppergirl230@gmail.com / Luxen@2026
             </p>
           </div>
         </div>

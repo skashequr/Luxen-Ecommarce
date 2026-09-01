@@ -27,7 +27,7 @@ export function AdminSettingsClient({ initial }: { initial: StoreSettings }) {
     address: "House 42, Road 5, Dhanmondi, Dhaka 1205",
     facebook: "https://facebook.com/luxenbd", instagram: "https://instagram.com/luxenbd",
     youtube: "", whatsapp: "+8801700000000",
-    logo: "/images/logo.png", favicon: "/favicon.ico",
+    logo: "/logo.png", favicon: "/favicon.ico",
     currency: "BDT", currencySymbol: "৳",
     ...(initial.store as Record<string, string>),
   });
@@ -226,7 +226,7 @@ export function AdminSettingsClient({ initial }: { initial: StoreSettings }) {
                 <p className="font-semibold text-sm mb-1">Admin Credentials</p>
                 <p className="text-xs text-muted">Change your admin email and password below. Make sure to use a strong password.</p>
               </div>
-              <div><label className={lbl}>Admin Email</label><input type="email" defaultValue="admin@luxen.com.bd" className={inp} /></div>
+              <div><label className={lbl}>Admin Email</label><input type="email" defaultValue="suppergirl230@gmail.com" className={inp} /></div>
               <div><label className={lbl}>Current Password</label><input type="password" placeholder="••••••••" className={inp} /></div>
               <div><label className={lbl}>New Password</label><input type="password" placeholder="Min 8 characters" className={inp} /></div>
               <div><label className={lbl}>Confirm New Password</label><input type="password" placeholder="Repeat new password" className={inp} /></div>

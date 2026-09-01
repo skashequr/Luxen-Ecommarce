@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Eye, Truck, X } from "lucide-react";
+import { Search, Eye, Truck, X, Plus } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { updateOrderStatus } from "@/server/actions/orders";
+import { updateOrderStatus, createAdminOrder } from "@/server/actions/orders";
+import { toast } from "@/components/ui/toaster";
 
 type OrderStatus = "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "returned" | "cancelled";
 
@@ -42,6 +43,25 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: AdminOrder
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<OrderStatus | "all">("all");
   const [viewOrder, setViewOrder] = useState<Order | null>(null);
+  const [showAddOrder, setShowAddOrder] = useState(false);
+  const [formData, setFormData] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    address: "",
+    city: "",
+    area: "",
+    district: "",
+    itemName: "",
+    itemQuantity: "1",
+    itemPrice: "",
+    subtotal: "",
+    discount: "0",
+    shipping: "0",
+    paymentMethod: "cash_on_delivery",
+    status: "pending",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const filtered = orders.filter((o) => {
     const q = search.toLowerCase();
@@ -56,6 +76,68 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: AdminOrder
     void updateOrderStatus(id, status);
   };
 
+  const handleAddOrder = async () => {
+    try {
+      setIsSubmitting(true);
+      const itemQuantity = parseInt(formData.itemQuantity) || 1;
+      const itemPrice = parseFloat(formData.itemPrice) || 0;
+      const subtotal = itemQuantity * itemPrice;
+      const discount = parseFloat(formData.discount) || 0;
+      const shipping = parseFloat(formData.shipping) || 0;
+      const total = subtotal - discount + shipping;
+
+      const result = await createAdminOrder({
+        fullName: formData.fullName,
+        email: formData.email || undefined,
+        phone: formData.phone,
+        address: formData.address,
+        city: formData.city,
+        area: formData.area || undefined,
+        district: formData.district || undefined,
+        items: [{
+          name: formData.itemName,
+          quantity: itemQuantity,
+          price: itemPrice,
+        }],
+        subtotal,
+        discount: discount || undefined,
+        shipping: shipping || undefined,
+        total,
+        paymentMethod: formData.paymentMethod,
+        status: formData.status as OrderStatus,
+      });
+
+      if (result.ok) {
+        toast(`Order ${result.orderNumber} created successfully!`, "success");
+        setShowAddOrder(false);
+        setFormData({
+          fullName: "",
+          email: "",
+          phone: "",
+          address: "",
+          city: "",
+          area: "",
+          district: "",
+          itemName: "",
+          itemQuantity: "1",
+          itemPrice: "",
+          subtotal: "",
+          discount: "0",
+          shipping: "0",
+          paymentMethod: "cash_on_delivery",
+          status: "pending",
+        });
+      } else {
+        toast(result.error || "Failed to create order", "error");
+      }
+    } catch (e) {
+      toast("Error creating order", "error");
+      console.error(e);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const totalRevenue = orders.filter((o) => o.status === "delivered").reduce((s, o) => s + o.total, 0);
 
   return (
@@ -67,6 +149,12 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: AdminOrder
             {orders.length} total &nbsp;·&nbsp; Revenue: <span className="text-gold font-semibold">{formatPrice(totalRevenue)}</span>
           </p>
         </div>
+        <button
+          onClick={() => setShowAddOrder(true)}
+          className="flex items-center gap-2 px-4 py-2.5 bg-gold text-navy font-semibold rounded-xl hover:opacity-90 text-sm"
+        >
+          <Plus className="w-4 h-4" /> Add Order
+        </button>
       </div>
 
       {/* Status tabs */}
@@ -246,6 +334,220 @@ export function AdminOrdersClient({ initialOrders }: { initialOrders: AdminOrder
           </div>
         </div>
       )}
+
+      {/* Add Order Modal */}
+      {showAddOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-navy/60 backdrop-blur-sm" onClick={() => setShowAddOrder(false)} />
+          <div className="relative bg-white dark:bg-navy rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b border-navy/10 dark:border-ivory/10 sticky top-0 bg-white dark:bg-navy">
+              <h3 className="font-bold text-lg">Create Manual Order</h3>
+              <button onClick={() => setShowAddOrder(false)} className="p-2 rounded-lg hover:bg-navy/10 dark:hover:bg-ivory/10 transition-colors">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                {/* Customer Info */}
+                <div className="col-span-2">
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Full Name *</label>
+                  <input
+                    type="text"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    placeholder="Customer name"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Email</label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    placeholder="customer@example.com"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Phone *</label>
+                  <input
+                    type="text"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    placeholder="01X XXXXXX"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                {/* Address */}
+                <div className="col-span-2">
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Address *</label>
+                  <input
+                    type="text"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    placeholder="Street address"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">City *</label>
+                  <input
+                    type="text"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    placeholder="City"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">District</label>
+                  <input
+                    type="text"
+                    value={formData.district}
+                    onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                    placeholder="District"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Area</label>
+                  <input
+                    type="text"
+                    value={formData.area}
+                    onChange={(e) => setFormData({ ...formData, area: e.target.value })}
+                    placeholder="Area"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                {/* Item Info */}
+                <div className="col-span-2 pt-3 border-t border-navy/10 dark:border-ivory/10">
+                  <h4 className="font-semibold text-sm mb-3">Order Item</h4>
+                </div>
+
+                <div className="col-span-2">
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Product Name *</label>
+                  <input
+                    type="text"
+                    value={formData.itemName}
+                    onChange={(e) => setFormData({ ...formData, itemName: e.target.value })}
+                    placeholder="Product name"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Quantity *</label>
+                  <input
+                    type="number"
+                    value={formData.itemQuantity}
+                    onChange={(e) => setFormData({ ...formData, itemQuantity: e.target.value })}
+                    placeholder="1"
+                    min="1"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Price per Item *</label>
+                  <input
+                    type="number"
+                    value={formData.itemPrice}
+                    onChange={(e) => setFormData({ ...formData, itemPrice: e.target.value })}
+                    placeholder="0"
+                    step="0.01"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                {/* Pricing */}
+                <div className="col-span-2 pt-3 border-t border-navy/10 dark:border-ivory/10">
+                  <h4 className="font-semibold text-sm mb-3">Pricing</h4>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Discount</label>
+                  <input
+                    type="number"
+                    value={formData.discount}
+                    onChange={(e) => setFormData({ ...formData, discount: e.target.value })}
+                    placeholder="0"
+                    step="0.01"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Shipping</label>
+                  <input
+                    type="number"
+                    value={formData.shipping}
+                    onChange={(e) => setFormData({ ...formData, shipping: e.target.value })}
+                    placeholder="0"
+                    step="0.01"
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-transparent text-sm focus:outline-none focus:border-gold transition-colors"
+                  />
+                </div>
+
+                {/* Payment & Status */}
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Payment Method</label>
+                  <select
+                    value={formData.paymentMethod}
+                    onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-white dark:bg-navy text-sm focus:outline-none focus:border-gold transition-colors"
+                  >
+                    <option value="cash_on_delivery">Cash on Delivery</option>
+                    <option value="bkash">bKash</option>
+                    <option value="nagad">Nagad</option>
+                    <option value="rocket">Rocket</option>
+                    <option value="card">Card</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs text-muted font-semibold uppercase tracking-wide mb-2">Status</label>
+                  <select
+                    value={formData.status}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-navy/20 dark:border-ivory/20 bg-white dark:bg-navy text-sm focus:outline-none focus:border-gold transition-colors"
+                  >
+                    {ALL_STATUSES.map((s) => (
+                      <option key={s} value={s} className="capitalize">{s}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4 border-t border-navy/10 dark:border-ivory/10">
+                <button
+                  onClick={() => setShowAddOrder(false)}
+                  className="flex-1 h-10 bg-navy/10 dark:bg-ivory/10 text-navy dark:text-ivory font-semibold rounded-xl hover:bg-navy/20 dark:hover:bg-ivory/20 text-sm transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleAddOrder}
+                  disabled={isSubmitting}
+                  className="flex-1 h-10 bg-gold text-navy font-semibold rounded-xl hover:opacity-90 text-sm disabled:opacity-50 transition-colors"
+                >
+                  {isSubmitting ? "Creating..." : "Create Order"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+

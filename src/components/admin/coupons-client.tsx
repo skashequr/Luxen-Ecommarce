@@ -249,8 +249,8 @@ export function AdminCouponsClient({ initial }: { initial: AdminCouponRow[] }) {
       )}
 
       <style jsx>{`
-        .input-field { width: 100%; height: 2.5rem; padding: 0 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(10,22,40,0.2); background: transparent; font-size: 0.875rem; outline: none; transition: border-color 0.2s; }
-        .input-field:focus { border-color: #C9A84C; }
+        .input-field { width: 100%; height: 2.5rem; padding: 0 0.75rem; border-radius: 0.75rem; border: 1px solid rgba(26,58,74,0.2); background: transparent; font-size: 0.875rem; outline: none; transition: border-color 0.2s; }
+        .input-field:focus { border-color: #a0d5e9; }
         .label-sm { display: block; font-size: 0.625rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-muted,#64748b); margin-bottom: 0.375rem; }
       `}</style>
     </div>

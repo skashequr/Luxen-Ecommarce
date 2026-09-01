@@ -101,7 +101,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
       : [{ id: "s0", key: "", value: "" }],
     variants: product?.variants?.length
       ? product.variants.map((v) => ({
-          id: v.id, color: v.color ?? "", colorHex: v.colorHex ?? "#C9A84C",
+          id: v.id, color: v.color ?? "", colorHex: v.colorHex ?? "#a0d5e9",
           size: v.size ?? "", stock: String(v.stock), sku: v.sku,
         }))
       : [],
@@ -209,7 +209,7 @@ export function ProductForm({ product, categories }: { product?: Product; catego
     setForm((p) => ({ ...p, specs: p.specs.map((s) => s.id === id ? { ...s, [f2]: v } : s) }));
 
   /* variants */
-  const addVar  = () => setForm((p) => ({ ...p, variants: [...p.variants, { id: `v${Date.now()}`, color: "", colorHex: "#C9A84C", size: "", stock: "0", sku: "" }] }));
+  const addVar  = () => setForm((p) => ({ ...p, variants: [...p.variants, { id: `v${Date.now()}`, color: "", colorHex: "#a0d5e9", size: "", stock: "0", sku: "" }] }));
   const delVar  = (id: string) => setForm((p) => ({ ...p, variants: p.variants.filter((v) => v.id !== id) }));
   const updVar  = (id: string, field: keyof Variant, val: string) =>
     setForm((p) => ({ ...p, variants: p.variants.map((v) => v.id === id ? { ...v, [field]: val } : v) }));

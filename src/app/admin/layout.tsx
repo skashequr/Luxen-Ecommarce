@@ -19,7 +19,7 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex h-screen bg-[#f0f2f5] dark:bg-[#0d1117]">
+    <div className="flex h-screen bg-[#faf8ea]">
       <AdminSidebar email={session.user.email ?? ""} />
       <main className="flex-1 overflow-y-auto p-6">{children}</main>
     </div>

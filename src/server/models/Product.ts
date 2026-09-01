@@ -51,6 +51,7 @@ const ProductSchema = new Schema(
     dimensions: { type: String },
     material: { type: String },
     isActive: { type: Boolean, default: true },
+    displayOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
