@@ -23,7 +23,7 @@ import {
   FLASH_SALE_PRODUCTS,
 } from "../lib/data";
 
-const ADMIN_EMAIL = "admin@luxen.com.bd";
+const ADMIN_EMAIL = "suppergirl230@gmail.com";
 const ADMIN_PASSWORD = "Luxen@2026";
 
 async function seed() {

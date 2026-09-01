@@ -29,7 +29,7 @@ export async function getProducts(filter: ProductQuery = {}): Promise<ProductTyp
 /** All products including inactive — for the admin product list. */
 export async function getAllProductsAdmin(): Promise<ProductType[]> {
   await connectDB();
-  const docs = await Product.find({}).populate("category").sort({ createdAt: -1 }).lean();
+  const docs = await Product.find({}).populate("category").sort({ displayOrder: 1, createdAt: -1 }).lean();
   return docs.map(toProduct);
 }
 

@@ -65,6 +65,7 @@ export interface Product {
   weight?: string;
   dimensions?: string;
   material?: string;
+  displayOrder?: number;
   createdAt: string;
   updatedAt: string;
 }
