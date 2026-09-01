@@ -25,6 +25,7 @@ import { useCartStore } from "@/store/cart";
 import { useWishlistStore } from "@/store/wishlist";
 import { useUIStore } from "@/store/ui";
 import { NAV_MENU } from "@/lib/data";
+import { useSession } from "next-auth/react";
 
 type NavMenuChild = {
   label: string;
@@ -48,9 +49,12 @@ export function Header() {
 
   const pathname = usePathname();
   const searchRef = useRef<HTMLInputElement>(null);
+  const { data: session, status } = useSession();
 
   const { getItemCount, openCart } = useCartStore();
   const wishlistCount = useWishlistStore((state) => state.items.length);
+  const isAdmin = status === "authenticated" && (session?.user as any)?.role === "ADMIN";
+  const accountHref = status === "authenticated" ? (isAdmin ? "/admin" : "/account") : "/login";
 
   const {
     isDarkMode,
@@ -378,13 +382,14 @@ export function Header() {
                   "flex h-10 w-10 items-center justify-center",
                   "rounded-xl border border-slate-900/5",
                   "bg-white/40",
+                  "text-slate-800",
                   "transition-all duration-200",
                   "hover:border-[#F7B3BC]",
                   "hover:bg-[#F7B3BC]/40",
                   "active:scale-95"
                 )}
               >
-                <Search className="h-[18px] w-[18px]" />
+                <Search className="h-[18px] w-[18px] text-slate-800" />
               </button>
 
               {/* Dark mode */}
@@ -393,9 +398,10 @@ export function Header() {
                 onClick={toggleDarkMode}
                 aria-label="Toggle dark mode"
                 className={cn(
-                  "hidden h-10 w-10 items-center justify-center sm:flex",
+                  "flex h-10 w-10 items-center justify-center",
                   "rounded-xl border border-slate-900/5",
                   "bg-white/40",
+                  "text-slate-800",
                   "transition-all duration-200",
                   "hover:border-[#F6DD83]",
                   "hover:bg-[#F6DD83]/50",
@@ -403,9 +409,9 @@ export function Header() {
                 )}
               >
                 {isDarkMode ? (
-                  <Sun className="h-[18px] w-[18px]" />
+                  <Sun className="h-[18px] w-[18px] text-slate-800" />
                 ) : (
-                  <Moon className="h-[18px] w-[18px]" />
+                  <Moon className="h-[18px] w-[18px] text-slate-800" />
                 )}
               </button>
 
@@ -414,9 +420,10 @@ export function Header() {
                 href="/wishlist"
                 aria-label="Wishlist"
                 className={cn(
-                  "relative hidden h-10 w-10 items-center justify-center sm:flex",
+                  "relative flex h-10 w-10 items-center justify-center",
                   "rounded-xl border border-slate-900/5",
                   "bg-white/40",
+                  "text-slate-800",
                   "transition-all duration-200",
                   "hover:border-[#F7B3BC]",
                   "hover:bg-[#F7B3BC]/40",
@@ -450,19 +457,20 @@ export function Header() {
 
               {/* Account */}
               <Link
-                href="/account"
-                aria-label="Account"
+                href={accountHref}
+                aria-label={status === "authenticated" ? (isAdmin ? "Admin dashboard" : "My account") : "Login"}
                 className={cn(
-                  "hidden h-10 w-10 items-center justify-center sm:flex",
+                  "flex h-10 w-10 items-center justify-center",
                   "rounded-xl border border-slate-900/5",
                   "bg-white/40",
+                  "text-slate-800",
                   "transition-all duration-200",
                   "hover:border-[#A0D5E5]",
                   "hover:bg-[#A0D5E5]/30",
                   "active:scale-95"
                 )}
               >
-                <User className="h-[18px] w-[18px]" />
+                <User className="h-[18px] w-[18px] text-slate-800" />
               </Link>
 
               {/* Cart */}

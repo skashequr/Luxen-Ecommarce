@@ -120,11 +120,7 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 p-3 bg-navy/5 dark:bg-ivory/5 rounded-xl">
-            <p className="text-xs text-muted text-center">
-              <span className="font-semibold">Demo:</span> suppergirl230@gmail.com / Luxen@2026
-            </p>
-          </div>
+          
         </div>
       </div>
     </div>

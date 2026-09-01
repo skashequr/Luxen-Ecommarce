@@ -24,7 +24,7 @@ import {
 } from "../lib/data";
 
 const ADMIN_EMAIL = "suppergirl230@gmail.com";
-const ADMIN_PASSWORD = "Luxen@2026";
+const ADMIN_PASSWORD = "Kids Toy Castle";
 
 async function seed() {
   await connectDB();

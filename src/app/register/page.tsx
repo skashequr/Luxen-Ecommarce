@@ -53,7 +53,7 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-ivory flex items-center justify-center p-4">
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
-          <span className="font-serif text-3xl font-bold text-navy tracking-[0.2em]">LUXEN</span>
+          <span className="font-serif text-3xl font-bold text-navy tracking-[0.2em]">Kids Toy Castle</span>
           <p className="text-muted text-sm mt-2">Create your customer account</p>
         </div>
 

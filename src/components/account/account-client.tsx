@@ -8,6 +8,7 @@ import { useSession, signOut } from "next-auth/react";
 export function AccountClient() {
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated";
+  const isAdmin = isAuthenticated && (session?.user as any)?.role === "ADMIN";
 
   if (status === "loading") {
     return (
@@ -60,9 +61,15 @@ export function AccountClient() {
             <p className="text-sm text-muted">You are signed in with {session.user?.email}.</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Button variant="outline" href="/">
-              Continue shopping
-            </Button>
+            {isAdmin ? (
+              <Button variant="outline" href="/admin">
+                Dashboard
+              </Button>
+            ) : (
+              <Button variant="outline" href="/">
+                Continue shopping
+              </Button>
+            )}
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/" })}
